@@ -1,0 +1,9 @@
+{
+  "name": "Athlete IQ — Grassroots Sports Talent Platform",
+  "short_name": "Athlete IQ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F4",
+  "theme_color": "#F7F7F4",
+  "description": "AI-powered grassroots sports talent identification and athlete development platform"
+}

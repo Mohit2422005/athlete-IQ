@@ -1,0 +1,25 @@
+import { CoachingStrings } from './en';
+
+export const HI_STRINGS: CoachingStrings = {
+  langName: 'हिन्दी (Hindi)',
+  speechLocale: 'hi-IN',
+  goodRep: 'अच्छा दोहराव',
+  squatDeeper: 'और नीचे बैठें',
+  standUpFully: 'पूरी तरह सीधे खड़े हों',
+  liftTorsoHigher: 'धड़ को और ऊपर उठाएं',
+  returnToMat: 'शुरुआती स्थिति में पूरी तरह वापस आएं',
+  noPerson: 'कैमरे के सामने आएं',
+  multiplePeople: 'फ्रेम में केवल एक खिलाड़ी होना चाहिए',
+  moveBack: 'पूरा शरीर दिखने के लिए थोड़ा पीछे हटें',
+  lowVisibility: 'रोशनी बढ़ाएं या स्पष्ट रूप से साइड व्यू में आएं',
+  framingOk: 'कैमरा फ्रेमिंग सही है',
+  trackingLost: 'ट्रैकिंग बाधित हुई — फ्रेम में स्थिर रहें',
+  cameraDenied: 'कैमरा अनुमति अस्वीकार की गई। कृपया ब्राउज़र सेटिंग में अनुमति दें।',
+  cameraUnavailable: 'इस डिवाइस पर कोई कैमरा उपलब्ध नहीं है।',
+  modelLoadFailed: 'लोकल पोज़ मॉडल लोड करने में विफल।',
+  readyToStart: 'तैयार — कैमरा सेट करें और परीक्षण शुरू करें',
+  challengeRaiseArms: 'लाइव जांच: दोनों हाथ कंधों से ऊपर उठाएं',
+  challengeRaiseRightHand: 'लाइव जांच: दायां हाथ कंधे से ऊपर उठाएं',
+  challengeRaiseLeftHand: 'लाइव जांच: बायां हाथ कंधे से ऊपर उठाएं',
+  challengePassed: 'लाइव जांच सफल',
+};

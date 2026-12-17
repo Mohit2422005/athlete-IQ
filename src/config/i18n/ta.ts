@@ -1,0 +1,25 @@
+import { CoachingStrings } from './en';
+
+export const TA_STRINGS: CoachingStrings = {
+  langName: 'தமிழ் (Tamil)',
+  speechLocale: 'ta-IN',
+  goodRep: 'சிறந்த முயற்சி',
+  squatDeeper: 'இன்னும் ஆழமாக உட்காரவும்',
+  standUpFully: 'முழுமையாக நிமிர்ந்து நிற்கவும்',
+  liftTorsoHigher: 'உடலை இன்னும் மேலே உயர்த்தவும்',
+  returnToMat: 'ஆரம்ப நிலைக்கு முழுமையாகத் திரும்பவும்',
+  noPerson: 'கேமரா முன் நிற்கவும்',
+  multiplePeople: 'ஒருவர் மட்டும் கேமராவில் இருக்க வேண்டும்',
+  moveBack: 'முழு உடலும் தெரிய சற்று பின்னால் நிற்கவும்',
+  lowVisibility: 'வெளிச்சத்தை அதிகரிக்கவும் அல்லது பக்கவாட்டில் நிற்கவும்',
+  framingOk: 'கேமரா நிலை சரியாக உள்ளது',
+  trackingLost: 'உடல் கண்காணிப்பு தடைபட்டது — நிலையாக நிற்கவும்',
+  cameraDenied: 'கேமரா அனுமதி மறுக்கப்பட்டது. உலாவி அமைப்பில் அனுமதி வழங்கவும்.',
+  cameraUnavailable: 'இந்த சாதனத்தில் கேமரா கிடைக்கவில்லை.',
+  modelLoadFailed: 'AI மாதிரியை ஏற்ற முடியவில்லை.',
+  readyToStart: 'தயார் — கேமராவை அமைத்து சோதனையைத் தொடங்கவும்',
+  challengeRaiseArms: 'சோதனை: இரு கைகளையும் தோள்பட்டைக்கு மேல் உயர்த்தவும்',
+  challengeRaiseRightHand: 'சோதனை: வலது கையை தோள்பட்டைக்கு மேல் உயர்த்தவும்',
+  challengeRaiseLeftHand: 'சோதனை: இடது கையை தோள்பட்டைக்கு மேல் உயர்த்தவும்',
+  challengePassed: 'நேரடி சோதனை முடிந்தது',
+};
