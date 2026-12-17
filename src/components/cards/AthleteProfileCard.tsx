@@ -1,5 +1,6 @@
 import { MapPin, School, ShieldCheck } from 'lucide-react';
 import { AthleteProfile } from '../../types/athlete';
+import { AnimatedProgressRing } from '../charts/AnimatedMetrics';
 
 interface AthleteProfileCardProps {
   athlete: AthleteProfile;
@@ -14,7 +15,7 @@ export function AthleteProfileCard({
 }: AthleteProfileCardProps) {
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h3 className="card-title" style={{ fontSize: '1.2rem' }}>
@@ -34,15 +35,18 @@ export function AthleteProfileCard({
               <ShieldCheck size={14} /> {athlete.id}
             </span>
           </div>
+          <div className="muted" style={{ marginTop: 6, fontSize: '0.82rem' }}>
+            {assessmentCount} recorded assessment{assessmentCount === 1 ? '' : 's'}
+          </div>
         </div>
 
-        <div style={{ textAlign: 'right' }}>
-          <div className="metric-label">Fitness Index</div>
-          <div className="metric-value green" style={{ fontSize: '2rem' }}>
-            {fitnessIndex ?? '—'}
-          </div>
-          <div className="muted">{assessmentCount} recorded test(s)</div>
-        </div>
+        <AnimatedProgressRing
+          value={fitnessIndex}
+          size={98}
+          strokeWidth={8}
+          tone="green"
+          sublabel="INDEX"
+        />
       </div>
     </div>
   );

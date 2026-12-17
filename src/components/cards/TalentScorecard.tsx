@@ -1,5 +1,6 @@
 import { BENCHMARK_DISCLAIMER } from '../../config/benchmarks';
 import { AthleteProfile, CategoryScores, RawAssessmentMetrics } from '../../types/athlete';
+import { AnimatedCounter, AnimatedProgressRing } from '../charts/AnimatedMetrics';
 
 interface TalentScorecardProps {
   athlete: AthleteProfile;
@@ -15,7 +16,13 @@ export function TalentScorecard({
   latestRaw,
 }: TalentScorecardProps) {
   const renderScore = (val: number | null) =>
-    val === null ? <span className="muted" style={{ fontSize: '0.82rem' }}>INSUFFICIENT DATA</span> : `${val}/100`;
+    val === null ? (
+      <span className="muted" style={{ fontSize: '0.82rem' }}>
+        INSUFFICIENT DATA
+      </span>
+    ) : (
+      <AnimatedCounter value={val} suffix="/100" />
+    );
 
   return (
     <div className="card">
@@ -32,12 +39,13 @@ export function TalentScorecard({
             {athlete.id} · {athlete.district} · {athlete.schoolOrCollege}
           </div>
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <div className="metric-label">Prototype Fitness Index</div>
-          <div className="metric-value green">
-            {overallFitnessIndex === null ? '—' : overallFitnessIndex}
-          </div>
-        </div>
+        <AnimatedProgressRing
+          value={overallFitnessIndex}
+          size={92}
+          strokeWidth={8}
+          tone="green"
+          sublabel="INDEX"
+        />
       </div>
 
       <div className="grid-4" style={{ marginBottom: 14 }}>

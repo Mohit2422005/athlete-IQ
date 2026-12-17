@@ -20,6 +20,14 @@ export interface ExerciseCalibrationProfile {
     minBottomHoldMs: number;
     repCooldownMs: number;
     maxRepDurationMs: number;
+    standingCalibrationFrames: number;
+    maxStandingNoiseDeg: number;
+    minDescentFromBaselineDeg: number;
+    minDescentFrames: number;
+    minBottomFrames: number;
+    minStandingReturnFrames: number;
+    minAttemptDurationMs: number;
+    trackingLossResetMs: number;
   };
   situp: {
     lyingMinAngleDeg: number;
@@ -38,19 +46,27 @@ export const CALIBRATION_PRESETS: Record<CalibrationPresetId, ExerciseCalibratio
     id: 'strict',
     label: 'Strict Competition',
     description: 'Deep parallel/below-parallel squat (<= 92°) & strict full lockout (>= 162°).',
-    smoothingAlpha: 0.35,
+    smoothingAlpha: 0.32,
     minLandmarkVisibility: 0.55,
     sideSwitchHysteresis: 0.08,
     frameBounds: { minY: 0.03, maxY: 0.97 },
     squat: {
       standingMinAngleDeg: 162,
-      descendingStartAngleDeg: 152,
+      descendingStartAngleDeg: 150,
       halfSquatTriggerMaxAngleDeg: 138,
       bottomMaxAngleDeg: 92,
       ascendingExitAngleDeg: 104,
       minBottomHoldMs: 100,
       repCooldownMs: 380,
       maxRepDurationMs: 9000,
+      standingCalibrationFrames: 3,
+      maxStandingNoiseDeg: 12,
+      minDescentFromBaselineDeg: 14,
+      minDescentFrames: 2,
+      minBottomFrames: 2,
+      minStandingReturnFrames: 2,
+      minAttemptDurationMs: 180,
+      trackingLossResetMs: 1500,
     },
     situp: {
       lyingMinAngleDeg: 125,
@@ -67,19 +83,27 @@ export const CALIBRATION_PRESETS: Record<CalibrationPresetId, ExerciseCalibratio
     id: 'balanced',
     label: 'Balanced (Recommended)',
     description: 'Calibrated for laptop webcams (<= 100° bottom, >= 156° standing, ignores < 138° micro-bends).',
-    smoothingAlpha: 0.38,
-    minLandmarkVisibility: 0.48,
+    smoothingAlpha: 0.34,
+    minLandmarkVisibility: 0.5,
     sideSwitchHysteresis: 0.08,
     frameBounds: { minY: 0.02, maxY: 0.985 },
     squat: {
       standingMinAngleDeg: 156,
-      descendingStartAngleDeg: 148,
+      descendingStartAngleDeg: 146,
       halfSquatTriggerMaxAngleDeg: 138,
       bottomMaxAngleDeg: 100,
       ascendingExitAngleDeg: 110,
       minBottomHoldMs: 70,
-      repCooldownMs: 320,
+      repCooldownMs: 350,
       maxRepDurationMs: 9000,
+      standingCalibrationFrames: 3,
+      maxStandingNoiseDeg: 12,
+      minDescentFromBaselineDeg: 14,
+      minDescentFrames: 2,
+      minBottomFrames: 2,
+      minStandingReturnFrames: 2,
+      minAttemptDurationMs: 160,
+      trackingLossResetMs: 1500,
     },
     situp: {
       lyingMinAngleDeg: 122,
@@ -96,19 +120,27 @@ export const CALIBRATION_PRESETS: Record<CalibrationPresetId, ExerciseCalibratio
     id: 'accessible',
     label: 'Accessible / Diagonal Cam',
     description: 'Forgiving thresholds (<= 108° bottom, >= 150° standing) for tight rooms or diagonal cameras.',
-    smoothingAlpha: 0.4,
-    minLandmarkVisibility: 0.4,
+    smoothingAlpha: 0.36,
+    minLandmarkVisibility: 0.42,
     sideSwitchHysteresis: 0.1,
     frameBounds: { minY: 0.01, maxY: 0.99 },
     squat: {
       standingMinAngleDeg: 150,
-      descendingStartAngleDeg: 143,
+      descendingStartAngleDeg: 141,
       halfSquatTriggerMaxAngleDeg: 134,
       bottomMaxAngleDeg: 108,
       ascendingExitAngleDeg: 116,
       minBottomHoldMs: 50,
-      repCooldownMs: 300,
+      repCooldownMs: 320,
       maxRepDurationMs: 10000,
+      standingCalibrationFrames: 3,
+      maxStandingNoiseDeg: 14,
+      minDescentFromBaselineDeg: 12,
+      minDescentFrames: 2,
+      minBottomFrames: 2,
+      minStandingReturnFrames: 2,
+      minAttemptDurationMs: 150,
+      trackingLossResetMs: 1500,
     },
     situp: {
       lyingMinAngleDeg: 118,

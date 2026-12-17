@@ -37,9 +37,65 @@
 
 .hero-editorial {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 20px;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
   align-items: stretch;
+}
+
+.hero-3d-stage,
+.hero-3d-fallback {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 60% 35%, rgba(241, 90, 54, 0.1), rgba(33, 134, 91, 0.06) 55%, var(--bg-muted) 100%);
+  border: 1px solid var(--border-soft);
+  min-height: 270px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.hero-3d-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-3d-overlay-top,
+.hero-3d-overlay-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.hero-3d-overlay-bottom {
+  justify-content: flex-start;
+}
+
+.scroll-indicator-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  width: fit-content;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.scroll-indicator-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .hero-visual-placeholder {
@@ -389,11 +445,214 @@ table.data-table {
     grid-template-columns: 1fr;
   }
 
+  .hero-3d-stage,
+  .hero-3d-fallback {
+    min-height: 220px;
+  }
+
   .camera-layout {
     grid-template-columns: 1fr;
   }
 
   .btn {
     min-height: 44px;
+  }
+}
+
+/* Phase 3: Animated Dashboard Analytics & Visualizations */
+.progress-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.progress-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.progress-ring-value {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.progress-ring-sub {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.fitness-overview-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
+}
+
+.fitness-ring-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  min-width: 175px;
+  text-align: center;
+}
+
+.category-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-bar-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  outline: none;
+}
+
+.category-bar-row.active,
+.category-bar-row:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--bg-muted);
+}
+
+.category-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.category-bar-score {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.category-bar-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+
+.category-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.category-bar-tooltip {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.metric-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.metric-tab-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.metric-tab-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.metric-tab-btn.active {
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border-color: var(--text-primary);
+}
+
+.assessment-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.assessment-mini-card {
+  border: 1px solid var(--border-soft);
+  background: var(--bg-muted);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weekly-day-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.weekly-day-pill {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.weekly-day-pill.done {
+  background: var(--perf-green-bg);
+  border-color: rgba(33, 134, 91, 0.45);
+  color: var(--perf-green);
+}
+
+.sport-rec-card {
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.sport-rec-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 20px rgba(32, 33, 30, 0.06);
+}
+
+@media (max-width: 960px) {
+  .fitness-overview-grid {
+    grid-template-columns: 1fr;
   }
 }

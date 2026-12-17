@@ -37,7 +37,7 @@ import {
 } from '../services/mediaPipeService';
 import { hasVoiceForLanguage, speakCoachingText } from '../services/voiceCoach';
 import { AssessmentRecord, AthleteProfile, LanguageCode } from '../types/athlete';
-import { CameraQualityReport, PoseLandmark } from '../types/pose';
+import { CameraQualityReport, PoseLandmark, SquatDiagnostics } from '../types/pose';
 
 interface LiveCameraPageProps {
   activeAthlete: AthleteProfile | null;
@@ -68,12 +68,16 @@ export function LiveCameraPage({
 
   const [validReps, setValidReps] = useState(0);
   const [invalidReps, setInvalidReps] = useState(0);
-  const [stateLabel, setStateLabel] = useState('WAITING');
+  const [stateLabel, setStateLabel] = useState(
+    initialTest === 'squat' ? 'WAITING_FOR_STANDING' : 'WAITING'
+  );
   const [angleDeg, setAngleDeg] = useState<number | null>(null);
   const [feedbackText, setFeedbackText] = useState<string>('Ready');
   const [feedbackTone, setFeedbackTone] = useState<'info' | 'valid' | 'invalid'>('info');
   const [quality, setQuality] = useState<CameraQualityReport | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [debugOpen, setDebugOpen] = useState(import.meta.env.DEV);
+  const [squatDebug, setSquatDebug] = useState<SquatDiagnostics | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -169,8 +173,9 @@ export function LiveCameraPage({
     };
     setValidReps(0);
     setInvalidReps(0);
-    setStateLabel('WAITING');
+    setStateLabel(testType === 'squat' ? 'WAITING_FOR_STANDING' : 'WAITING');
     setAngleDeg(null);
+    setSquatDebug(null);
     setChallengePassed(false);
     setSavedNotice(null);
     setFeedbackTone('info');
@@ -280,6 +285,9 @@ export function LiveCameraPage({
               setStateLabel(step.state);
               setAngleDeg(step.kneeAngleDeg);
               setQuality(q);
+              if (import.meta.env.DEV && step.diagnostics) {
+                setSquatDebug(step.diagnostics);
+              }
             }
 
             if (step.feedbackKey && step.feedbackKey in strings) {
@@ -663,6 +671,45 @@ export function LiveCameraPage({
             </div>
 
             <CameraQualityIndicator quality={quality} />
+
+            {import.meta.env.DEV && testType === 'squat' && (
+              <div className="metric-tile" style={{ fontSize: '0.78rem', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <strong style={{ fontSize: '0.8rem' }}>DEV Squat Diagnostics</strong>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    style={{ minHeight: 26, padding: '2px 8px', fontSize: '0.74rem' }}
+                    onClick={() => setDebugOpen((o) => !o)}
+                  >
+                    {debugOpen ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                {debugOpen && (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: '4px 10px',
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                  >
+                    <span>Side: {squatDebug?.activeSide ?? '—'}</span>
+                    <span>State: {squatDebug?.state ?? stateLabel}</span>
+                    <span>Raw Angle: {squatDebug?.rawKneeAngleDeg ?? '—'}°</span>
+                    <span>Filtered Angle: {squatDebug?.filteredKneeAngleDeg ?? '—'}°</span>
+                    <span>Baseline Angle: {squatDebug?.baselineAngleDeg ?? '—'}°</span>
+                    <span>Visibility: {squatDebug?.landmarkVisibility ?? 0}</span>
+                    <span>Attempt Started: {String(squatDebug?.attemptStarted ?? false)}</span>
+                    <span>Depth Reached: {String(squatDebug?.depthReached ?? false)}</span>
+                    <span>Valid / Invalid: {squatDebug?.validReps ?? validReps} / {squatDebug?.invalidReps ?? invalidReps}</span>
+                    <span style={{ gridColumn: '1 / -1', wordBreak: 'break-word' }}>
+                      Last Transition: {squatDebug?.lastTransition ?? 'INIT -> WAITING_FOR_STANDING'}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

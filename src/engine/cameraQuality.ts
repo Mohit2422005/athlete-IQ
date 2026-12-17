@@ -3,7 +3,7 @@ import {
   ExerciseCalibrationProfile,
 } from '../config/calibration';
 import { CameraQualityReport, PoseLandmark } from '../types/pose';
-import { getVisibility, POSE_IDX, selectBestSide } from './geometry';
+import { getVisibility, POSE_IDX, selectBestSide, selectVisibleSquatSide } from './geometry';
 
 export function evaluateCameraQuality(
   allPoses: PoseLandmark[][],
@@ -43,8 +43,14 @@ export function evaluateCameraQuality(
     null,
     profile.sideSwitchHysteresis
   );
-  const requiredLandmarksVisible = bestSide !== null;
-  const avgVisibility = bestSide ? bestSide.avgVisibility : 0;
+  const legVisible = selectVisibleSquatSide(
+    lm,
+    profile.minLandmarkVisibility,
+    null,
+    profile.sideSwitchHysteresis
+  );
+  const requiredLandmarksVisible = bestSide !== null && legVisible !== null;
+  const avgVisibility = legVisible ? legVisible.avgVisibility : bestSide ? bestSide.avgVisibility : 0;
 
   const noseY = lm[POSE_IDX.NOSE]?.y ?? 0.5;
   const bestAnkle =

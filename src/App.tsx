@@ -21,6 +21,10 @@ import {
 } from './auth/rbac';
 import { Header } from './components/layout/Header';
 import { NavItem, Sidebar } from './components/layout/Sidebar';
+import {
+  AppMotionProvider,
+  PageTransition,
+} from './components/motion/MotionPrimitives';
 import { AssessmentHubPage } from './pages/AssessmentHubPage';
 import { CoachDashboardPage } from './pages/CoachDashboardPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -175,36 +179,40 @@ export function App() {
   // Unauthenticated -> render Role Selection & Demo Login screen
   if (!session || guardedRoute === '/login') {
     return (
-      <LoginPage
-        demoAthletes={store.athletes.filter((a) => a.isDemo)}
-        demoCoaches={store.coaches.filter((c) => c.isDemo)}
-        onDemoAthleteLogin={(athlete) => {
-          const next = loginAsAthlete(store, athlete);
-          setStore(next);
-          const home = getHomeRouteForSession(next.authSession);
-          setRequestedRoute(home);
-          syncBrowserUrl(home, true);
-        }}
-        onDemoCoachLogin={(coach) => {
-          const next = loginAsCoach(store, coach);
-          setStore(next);
-          const home = getHomeRouteForSession(next.authSession);
-          setRequestedRoute(home);
-          syncBrowserUrl(home, true);
-        }}
-        onRegisterNewAthlete={(athlete) => {
-          const next = addAthleteRecord(store, athlete);
-          setStore(next);
-          setRequestedRoute('/athlete/dashboard');
-          syncBrowserUrl('/athlete/dashboard', true);
-        }}
-        onRegisterNewCoach={(coach) => {
-          const next = addCoachRecord(store, coach);
-          setStore(next);
-          setRequestedRoute('/coach/dashboard');
-          syncBrowserUrl('/coach/dashboard', true);
-        }}
-      />
+      <AppMotionProvider>
+        <PageTransition routeKey="/login">
+          <LoginPage
+            demoAthletes={store.athletes.filter((a) => a.isDemo)}
+            demoCoaches={store.coaches.filter((c) => c.isDemo)}
+            onDemoAthleteLogin={(athlete) => {
+              const next = loginAsAthlete(store, athlete);
+              setStore(next);
+              const home = getHomeRouteForSession(next.authSession);
+              setRequestedRoute(home);
+              syncBrowserUrl(home, true);
+            }}
+            onDemoCoachLogin={(coach) => {
+              const next = loginAsCoach(store, coach);
+              setStore(next);
+              const home = getHomeRouteForSession(next.authSession);
+              setRequestedRoute(home);
+              syncBrowserUrl(home, true);
+            }}
+            onRegisterNewAthlete={(athlete) => {
+              const next = addAthleteRecord(store, athlete);
+              setStore(next);
+              setRequestedRoute('/athlete/dashboard');
+              syncBrowserUrl('/athlete/dashboard', true);
+            }}
+            onRegisterNewCoach={(coach) => {
+              const next = addCoachRecord(store, coach);
+              setStore(next);
+              setRequestedRoute('/coach/dashboard');
+              syncBrowserUrl('/coach/dashboard', true);
+            }}
+          />
+        </PageTransition>
+      </AppMotionProvider>
     );
   }
 
@@ -227,38 +235,40 @@ export function App() {
   const mobileTabs = session.role === 'COACH' ? COACH_MOBILE_TABS : ATHLETE_MOBILE_TABS;
 
   return (
-    <div className="app-shell">
-      <Sidebar
-        items={NAV_ITEMS}
-        activePage={guardedRoute}
-        session={session}
-        mobileOpen={mobileMenuOpen}
-        onSelect={navigateTo}
-        onLogout={handleLogout}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-      />
-
-      <div className="main-area">
-        <Header
+    <AppMotionProvider>
+      <div className="app-shell">
+        <Sidebar
+          items={NAV_ITEMS}
+          activePage={guardedRoute}
           session={session}
-          pendingInviteCount={pendingInviteCount}
-          isOnline={isOnline}
-          language={store.language}
-          facilitatorMode={store.facilitatorMode}
-          onLanguageChange={handleLanguageChange}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          mobileOpen={mobileMenuOpen}
+          onSelect={navigateTo}
           onLogout={handleLogout}
-          onOpenInvitations={() => {
-            if (hasPermission(session, 'athlete:dashboard')) {
-              navigateTo('/athlete/dashboard');
-              requestAnimationFrame(() => {
-                document.getElementById('trial-invitations')?.scrollIntoView({ behavior: 'smooth' });
-              });
-            }
-          }}
+          onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        <main className="page-content">
+        <div className="main-area">
+          <Header
+            session={session}
+            pendingInviteCount={pendingInviteCount}
+            isOnline={isOnline}
+            language={store.language}
+            facilitatorMode={store.facilitatorMode}
+            onLanguageChange={handleLanguageChange}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+            onLogout={handleLogout}
+            onOpenInvitations={() => {
+              if (hasPermission(session, 'athlete:dashboard')) {
+                navigateTo('/athlete/dashboard');
+                requestAnimationFrame(() => {
+                  document.getElementById('trial-invitations')?.scrollIntoView({ behavior: 'smooth' });
+                });
+              }
+            }}
+          />
+
+          <main className="page-content">
+            <PageTransition routeKey={guardedRoute}>
           {/* ATHLETE PROTECTED ROUTES (/athlete/*) */}
           {guardedRoute === '/athlete/dashboard' && hasPermission(session, 'athlete:dashboard') && (
             <DashboardPage
@@ -378,25 +388,27 @@ export function App() {
                 onAddCoachNote={(note) => setStore((s) => addCoachNote(s, note))}
               />
             )}
-        </main>
-      </div>
+            </PageTransition>
+          </main>
+        </div>
 
-      <nav className="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
-        {mobileTabs.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              className={`mobile-bottom-btn ${guardedRoute === tab.id ? 'active' : ''}`}
-              onClick={() => navigateTo(tab.id)}
-            >
-              <Icon size={18} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </div>
+        <nav className="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
+          {mobileTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                className={`mobile-bottom-btn ${guardedRoute === tab.id ? 'active' : ''}`}
+                onClick={() => navigateTo(tab.id)}
+              >
+                <Icon size={18} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+    </AppMotionProvider>
   );
 }
 export default App;

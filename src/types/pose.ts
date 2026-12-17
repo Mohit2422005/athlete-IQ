@@ -24,11 +24,26 @@ export interface CameraQualityReport {
 }
 
 export type SquatState =
-  | 'WAITING'
+  | 'WAITING_FOR_STANDING'
+  | 'READY'
   | 'DESCENDING'
   | 'BOTTOM_REACHED'
   | 'ASCENDING'
   | 'COMPLETED';
+
+export interface SquatDiagnostics {
+  activeSide: BodySide | null;
+  rawKneeAngleDeg: number | null;
+  filteredKneeAngleDeg: number | null;
+  state: SquatState;
+  landmarkVisibility: number;
+  baselineAngleDeg: number | null;
+  attemptStarted: boolean;
+  depthReached: boolean;
+  lastTransition: string;
+  validReps: number;
+  invalidReps: number;
+}
 
 export interface SquatStepResult {
   state: SquatState;
@@ -38,6 +53,7 @@ export interface SquatStepResult {
   activeSide: BodySide | null;
   feedbackKey: string | null;
   event: 'none' | 'valid_rep' | 'invalid_rep';
+  diagnostics?: SquatDiagnostics;
 }
 
 export type SitupState =
