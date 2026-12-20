@@ -157,4 +157,21 @@ describe('SquatDetector (TEST DATA)', () => {
     expect(last?.validReps).toBe(0);
     expect(last?.invalidReps).toBe(1);
   });
+
+  it('counts a diagonal laptop-webcam full squat around 106 deg with rebound and 0.40 ankle visibility', () => {
+    const detector = new SquatDetector(CALIBRATION_PRESETS.balanced);
+    const angles = [166, 165, 164, 145, 124, 108, 106, 122, 144, 158, 162];
+    let t = 0;
+    let last = null;
+    for (const ang of angles) {
+      for (let k = 0; k < 2; k++) {
+        // Simulate ankle visibility dipping slightly to 0.40 at bottom flexion
+        const vis = ang <= 115 ? 0.4 : 0.85;
+        last = detector.step(makeSyntheticPose({ kneeAngleDeg: ang, visibility: vis }), t, true);
+        t += 40;
+      }
+    }
+    expect(last?.validReps).toBe(1);
+    expect(last?.invalidReps).toBe(0);
+  });
 });

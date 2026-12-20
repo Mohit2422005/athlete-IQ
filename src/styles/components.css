@@ -246,6 +246,9 @@
 }
 
 .btn-green:hover:not(:disabled) {
+  background: var(--perf-green);
+  color: #FFFFFF;
+  border-color: var(--perf-green);
   opacity: 0.92;
 }
 
@@ -651,8 +654,181 @@ table.data-table {
   box-shadow: 0 6px 20px rgba(32, 33, 30, 0.06);
 }
 
+/* Phase 4: 3D Growth Passport & Animated Leaderboard Podium */
+.passport-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 0.9fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.passport-tilt-stage {
+  perspective: 1100px;
+}
+
+.passport-3d-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(145deg, #FFFFFF 0%, #F7F7F4 100%);
+  box-shadow: 0 12px 30px rgba(32, 33, 30, 0.07);
+  overflow: hidden;
+  height: 100%;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.passport-3d-card:hover {
+  border-color: rgba(241, 90, 54, 0.45);
+  box-shadow: 0 18px 36px rgba(32, 33, 30, 0.11);
+}
+
+.passport-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.passport-card-inner {
+  position: relative;
+  z-index: 2;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.passport-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.passport-athlete-name {
+  margin: 8px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.passport-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.passport-pillar-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.passport-pb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.passport-pb-item {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.86rem;
+}
+
+.podium-card {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.podium-rank-1 {
+  background: linear-gradient(180deg, rgba(241, 90, 54, 0.08) 0%, var(--bg-card) 100%);
+  border-color: rgba(241, 90, 54, 0.36);
+}
+
+.podium-rank-2 {
+  background: linear-gradient(180deg, rgba(33, 134, 91, 0.07) 0%, var(--bg-card) 100%);
+  border-color: rgba(33, 134, 91, 0.32);
+}
+
+.podium-rank-3 {
+  background: linear-gradient(180deg, rgba(169, 103, 18, 0.07) 0%, var(--bg-card) 100%);
+  border-color: rgba(169, 103, 18, 0.28);
+}
+
 @media (max-width: 960px) {
-  .fitness-overview-grid {
+  .fitness-overview-grid,
+  .passport-grid {
     grid-template-columns: 1fr;
   }
+
+  .passport-pillar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phase 6: Visual Training Roadmap & Coach Comparison Charts */
+.roadmap-day-card {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roadmap-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.roadmap-drill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.roadmap-drill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+}
+
+.compare-bar-card {
+  border: 1px solid var(--border-soft);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.compare-dual-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }

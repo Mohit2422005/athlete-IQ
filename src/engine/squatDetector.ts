@@ -52,13 +52,19 @@ export class SquatDetector {
   constructor(profile: ExerciseCalibrationProfile = CALIBRATION_CONFIG) {
     this.profile = profile;
     this.medianFilter = new MedianFilter(3);
-    this.smoother = new ExponentialSmoother(Math.max(profile.smoothingAlpha, 0.58));
+    this.smoother = new ExponentialSmoother(Math.max(profile.smoothingAlpha, 0.6));
   }
 
   setProfile(profile: ExerciseCalibrationProfile): void {
     this.profile = profile;
-    this.smoother = new ExponentialSmoother(Math.max(profile.smoothingAlpha, 0.58));
+    this.smoother = new ExponentialSmoother(Math.max(profile.smoothingAlpha, 0.6));
     this.reset();
+  }
+
+  /** Updates calibration thresholds without wiping current rep counters or standing baseline. */
+  updateProfileLive(profile: ExerciseCalibrationProfile): void {
+    this.profile = profile;
+    this.smoother = new ExponentialSmoother(Math.max(profile.smoothingAlpha, 0.6));
   }
 
   reset(): void {

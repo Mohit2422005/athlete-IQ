@@ -6,12 +6,13 @@ import {
   Play,
   RotateCcw,
   Save,
+  SlidersHorizontal,
   Square,
   Upload,
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { CameraQualityIndicator } from '../components/camera/CameraQualityIndicator';
 import { JointAngleDisplay } from '../components/camera/JointAngleDisplay';
 import { LiveCameraViewport } from '../components/camera/LiveCameraViewport';
@@ -22,6 +23,7 @@ import {
   CALIBRATION_CONFIG,
   CALIBRATION_PRESETS,
   CalibrationPresetId,
+  ExerciseCalibrationProfile,
 } from '../config/calibration';
 import { I18N_MAP } from '../config/i18n';
 import { evaluateCameraQuality } from '../engine/cameraQuality';
@@ -77,7 +79,12 @@ export function LiveCameraPage({
   const [quality, setQuality] = useState<CameraQualityReport | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [debugOpen, setDebugOpen] = useState(import.meta.env.DEV);
+  const [tunerOpen, setTunerOpen] = useState(false);
+  const [customBottomDeg, setCustomBottomDeg] = useState<number | null>(null);
+  const [customStandingDeg, setCustomStandingDeg] = useState<number | null>(null);
+  const [customMinVis, setCustomMinVis] = useState<number | null>(null);
   const [squatDebug, setSquatDebug] = useState<SquatDiagnostics | null>(null);
+  const [sessionMinAngle, setSessionMinAngle] = useState<number | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -85,6 +92,11 @@ export function LiveCameraPage({
   const stopCameraRef = useRef<(() => void) | null>(null);
   const rafRef = useRef<number | null>(null);
   const pausedRef = useRef(false);
+  const landmarkerLastTsRef = useRef<number>(0);
+  const eventFlashRef = useRef<{ event: 'none' | 'valid_rep' | 'invalid_rep'; atMs: number }>({
+    event: 'none',
+    atMs: 0,
+  });
 
   const squatRef = useRef(new SquatDetector(CALIBRATION_PRESETS.balanced));
   const situpRef = useRef(new SitupDetector(CALIBRATION_PRESETS.balanced));
@@ -103,11 +115,28 @@ export function LiveCameraPage({
 
   const strings = I18N_MAP[language];
   const voiceAvailable = hasVoiceForLanguage(language);
-  const activeProfile = CALIBRATION_PRESETS[presetId];
+  const activeProfile = useMemo<ExerciseCalibrationProfile>(() => {
+    const base = CALIBRATION_PRESETS[presetId];
+    const bottom = customBottomDeg ?? base.squat.bottomMaxAngleDeg;
+    const standing = customStandingDeg ?? base.squat.standingMinAngleDeg;
+    const vis = customMinVis ?? base.minLandmarkVisibility;
+    return {
+      ...base,
+      minLandmarkVisibility: vis,
+      squat: {
+        ...base.squat,
+        bottomMaxAngleDeg: bottom,
+        ascendingExitAngleDeg: Math.min(standing - 6, bottom + 5),
+        descendingStartAngleDeg: Math.max(bottom + 12, standing - 8),
+        halfSquatTriggerMaxAngleDeg: Math.max(bottom + 6, Math.min(standing - 14, bottom + 20)),
+        standingMinAngleDeg: standing,
+      },
+    };
+  }, [presetId, customBottomDeg, customStandingDeg, customMinVis]);
 
   useEffect(() => {
     profileRef.current = activeProfile;
-    squatRef.current.setProfile(activeProfile);
+    squatRef.current.updateProfileLive(activeProfile);
     situpRef.current.setProfile(activeProfile);
   }, [activeProfile]);
 
@@ -175,16 +204,18 @@ export function LiveCameraPage({
     setInvalidReps(0);
     setStateLabel(testType === 'squat' ? 'WAITING_FOR_STANDING' : 'WAITING');
     setAngleDeg(null);
+    setSessionMinAngle(null);
     setSquatDebug(null);
     setChallengePassed(false);
     setSavedNotice(null);
+    eventFlashRef.current = { event: 'none', atMs: 0 };
     setFeedbackTone('info');
     setFeedbackText(strings.framingOk);
   };
 
   const activeChallengeRef = useRef<'arms' | 'right_hand' | 'left_hand'>('arms');
 
-  const runLoop = (landmarker: PoseLandmarker, challengeGate: boolean) => {
+  const runLoop = (landmarker: PoseLandmarker, challengeGate: boolean, isUploadedClip = false) => {
     let challengeDone = !challengeGate;
     const challengeChoices: ('arms' | 'right_hand' | 'left_hand')[] = [
       'arms',
@@ -199,6 +230,11 @@ export function LiveCameraPage({
       const canvas = canvasRef.current;
       if (!video || !canvas) return;
 
+      if (isUploadedClip && video.ended) {
+        stopSession();
+        return;
+      }
+
       if (
         !pausedRef.current &&
         video.readyState >= 2 &&
@@ -206,6 +242,8 @@ export function LiveCameraPage({
       ) {
         statsRef.current.lastVideoTime = video.currentTime;
         const nowMs = Math.max(statsRef.current.lastTsMs + 1, performance.now());
+        const detectTsMs = Math.max(landmarkerLastTsRef.current + 1, Math.round(nowMs));
+        landmarkerLastTsRef.current = detectTsMs;
 
         if (
           statsRef.current.lastTsMs > 0 &&
@@ -220,7 +258,7 @@ export function LiveCameraPage({
           canvas.height = video.videoHeight || 540;
         }
 
-        const result = detectPoseForVideo(landmarker, video, nowMs);
+        const result = detectPoseForVideo(landmarker, video, detectTsMs);
         const poses = (result.landmarks ?? []) as PoseLandmark[][];
         const q = evaluateCameraQuality(poses, profileRef.current);
         const aspectRatio =
@@ -284,8 +322,13 @@ export function LiveCameraPage({
               setInvalidReps(step.invalidReps);
               setStateLabel(step.state);
               setAngleDeg(step.kneeAngleDeg);
+              if (step.kneeAngleDeg !== null && step.state !== 'WAITING_FOR_STANDING') {
+                setSessionMinAngle((prev) =>
+                  prev === null ? step.kneeAngleDeg : Math.min(prev, step.kneeAngleDeg!)
+                );
+              }
               setQuality(q);
-              if (import.meta.env.DEV && step.diagnostics) {
+              if (step.diagnostics) {
                 setSquatDebug(step.diagnostics);
               }
             }
@@ -301,6 +344,7 @@ export function LiveCameraPage({
                     : 'info'
               );
               if (step.event !== 'none') {
+                eventFlashRef.current = { event: step.event, atMs: nowMs };
                 speakCoachingText(msg, language, voiceEnabled);
               }
             } else if (!q.isAcceptable && st.totalFrames % 12 === 0) {
@@ -339,6 +383,7 @@ export function LiveCameraPage({
                     : 'info'
               );
               if (step.event !== 'none') {
+                eventFlashRef.current = { event: step.event, atMs: nowMs };
                 speakCoachingText(msg, language, voiceEnabled);
               }
             }
@@ -347,12 +392,20 @@ export function LiveCameraPage({
           setQuality(q);
         }
 
+        const targetAngle =
+          testType === 'squat'
+            ? profileRef.current.squat.bottomMaxAngleDeg
+            : profileRef.current.situp.topMaxAngleDeg;
         const ctx = canvas.getContext('2d');
         if (ctx) {
           drawPoseOverlay(ctx, canvas.width, canvas.height, primaryPose, {
             isFramingOk: q.isAcceptable,
             angleLabel: currentAngle !== null ? `${currentAngle}°` : null,
             angleJointIdx: jointIdx,
+            atTargetDepth: currentAngle !== null && currentAngle <= targetAngle,
+            pulsePhaseMs: nowMs,
+            feedbackEvent: eventFlashRef.current.event,
+            feedbackFlashAgeMs: nowMs - eventFlashRef.current.atMs,
           });
         }
       }
@@ -423,12 +476,19 @@ export function LiveCameraPage({
         videoRef.current.srcObject = null;
         videoRef.current.src = url;
         videoRef.current.loop = false;
+        videoRef.current.muted = true;
+        videoRef.current.playsInline = true;
+        videoRef.current.currentTime = 0;
         await videoRef.current.play();
         setRunning(true);
-        runLoop(landmarker, false);
+        runLoop(landmarker, false, true);
       }
-    } catch {
-      setErrorMsg(strings.modelLoadFailed);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error && err.message
+          ? `Unable to play/analyze uploaded video: ${err.message}`
+          : strings.modelLoadFailed
+      );
     }
     e.target.value = '';
   };
@@ -531,6 +591,9 @@ export function LiveCameraPage({
               value={presetId}
               onChange={(e) => {
                 setPresetId(e.target.value as CalibrationPresetId);
+                setCustomBottomDeg(null);
+                setCustomStandingDeg(null);
+                setCustomMinVis(null);
                 resetMetrics();
               }}
               aria-label="Calibration Preset"
@@ -571,6 +634,16 @@ export function LiveCameraPage({
             <button className="btn" onClick={resetMetrics}>
               <RotateCcw size={16} /> Reset
             </button>
+
+            {testType === 'squat' && (
+              <button
+                type="button"
+                className={`btn ${tunerOpen ? 'btn-primary' : ''}`}
+                onClick={() => setTunerOpen((v) => !v)}
+              >
+                <SlidersHorizontal size={16} /> Tune Angles
+              </button>
+            )}
           </div>
 
           <button
@@ -605,6 +678,94 @@ export function LiveCameraPage({
           </span>
         </div>
 
+        {tunerOpen && testType === 'squat' && (
+          <div className="card-muted" style={{ marginBottom: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+              <div>
+                <strong style={{ fontSize: '0.92rem' }}>Live Squat Angle Tuner &amp; Telemetry</strong>
+                <div className="muted" style={{ fontSize: '0.8rem' }}>
+                  Front/diagonal laptop webcams often read 100°–118° at full squat depth instead of 90°. Adjust below while testing live.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  setCustomBottomDeg(null);
+                  setCustomStandingDeg(null);
+                  setCustomMinVis(null);
+                }}
+              >
+                Reset to {CALIBRATION_PRESETS[presetId].label}
+              </button>
+            </div>
+
+            <div className="form-grid" style={{ marginBottom: 10 }}>
+              <div className="field">
+                <label htmlFor="tune-bottom">
+                  Target Bottom Max Knee Angle: <strong>&le; {activeProfile.squat.bottomMaxAngleDeg}&deg;</strong>
+                </label>
+                <input
+                  id="tune-bottom"
+                  type="range"
+                  min={85}
+                  max={128}
+                  step={1}
+                  value={activeProfile.squat.bottomMaxAngleDeg}
+                  onChange={(e) => setCustomBottomDeg(Number(e.target.value))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="tune-standing">
+                  Standing Return Min Angle: <strong>&ge; {activeProfile.squat.standingMinAngleDeg}&deg;</strong>
+                </label>
+                <input
+                  id="tune-standing"
+                  type="range"
+                  min={140}
+                  max={172}
+                  step={1}
+                  value={activeProfile.squat.standingMinAngleDeg}
+                  onChange={(e) => setCustomStandingDeg(Number(e.target.value))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="tune-vis">
+                  Min Joint Visibility: <strong>{Math.round(activeProfile.minLandmarkVisibility * 100)}%</strong>
+                </label>
+                <input
+                  id="tune-vis"
+                  type="range"
+                  min={0.25}
+                  max={0.65}
+                  step={0.02}
+                  value={activeProfile.minLandmarkVisibility}
+                  onChange={(e) => setCustomMinVis(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                gap: 14,
+                flexWrap: 'wrap',
+                fontSize: '0.8rem',
+                fontFamily: 'var(--font-mono)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <span>State: {squatDebug?.state ?? stateLabel}</span>
+              <span>Side: {squatDebug?.activeSide ?? '—'}</span>
+              <span>Baseline: {squatDebug?.baselineAngleDeg ?? '—'}&deg;</span>
+              <span>Live Filtered: {squatDebug?.filteredKneeAngleDeg ?? '—'}&deg;</span>
+              <span>Session Lowest: {sessionMinAngle ?? '—'}&deg;</span>
+              <span>Joint Vis: {Math.round((squatDebug?.landmarkVisibility ?? 0) * 100)}%</span>
+              <span>Transition: {squatDebug?.lastTransition ?? 'INIT -> WAITING_FOR_STANDING'}</span>
+            </div>
+          </div>
+        )}
+
         {modelLoading && (
           <div style={{ marginBottom: 12 }}>
             <StateBanner
@@ -629,7 +790,11 @@ export function LiveCameraPage({
         )}
 
         <div className="camera-layout">
-          <LiveCameraViewport videoRef={videoRef} canvasRef={canvasRef} />
+          <LiveCameraViewport
+            videoRef={videoRef}
+            canvasRef={canvasRef}
+            controls={Boolean(uploadedVideoUrl)}
+          />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <RepCounters validReps={validReps} invalidReps={invalidReps} />

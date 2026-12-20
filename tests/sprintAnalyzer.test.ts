@@ -31,4 +31,33 @@ describe('analyzeSprintVideo (TEST DATA)', () => {
     expect(res.reliable).toBe(false);
     expect(res.rejectionReason).toBeTruthy();
   });
+
+  it('succeeds on stationary sprint clips that include empty track frames before/after runner crossing', () => {
+    const leadIn = Array.from({ length: 15 }, (_, i) => ({
+      timeSec: i * 0.1,
+      landmarks: null,
+    }));
+    const crossing = Array.from({ length: 15 }, (_, i) => ({
+      timeSec: 1.5 + i * 0.1,
+      landmarks: makeSyntheticPose({ hipX: 0.1 + i * 0.06 }),
+    }));
+    const leadOut = Array.from({ length: 15 }, (_, i) => ({
+      timeSec: 3.0 + i * 0.1,
+      landmarks: null,
+    }));
+    const res = analyzeSprintVideo([...leadIn, ...crossing, ...leadOut], 15, 0.25, 0.75);
+    expect(res.reliable).toBe(true);
+    expect(res.avgSpeedMps).toBeGreaterThan(0);
+  });
+
+  it('rejects panning camera videos with clear diagnostic hip span reason', () => {
+    const panning = Array.from({ length: 20 }, (_, i) => ({
+      timeSec: i * 0.1,
+      landmarks: makeSyntheticPose({ hipX: 0.48 + (i % 3) * 0.02 }),
+    }));
+    const res = analyzeSprintVideo(panning, 20, 0.2, 0.82);
+    expect(res.reliable).toBe(false);
+    expect(res.rejectionReason).toContain('never crossed Start Line');
+    expect(res.rejectionReason).toContain('span');
+  });
 });

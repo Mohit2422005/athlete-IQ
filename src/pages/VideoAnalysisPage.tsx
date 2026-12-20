@@ -44,6 +44,8 @@ export function VideoAnalysisPage({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const landmarkerRef = useRef<PoseLandmarker | null>(null);
+  const landmarkerLastTsRef = useRef<number>(0);
+  const rafRef = useRef<number | null>(null);
   const statsRef = useRef({
     totalFrames: 0,
     trackedFrames: 0,
@@ -58,6 +60,7 @@ export function VideoAnalysisPage({
 
   useEffect(() => {
     return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       disposePoseLandmarker(landmarkerRef.current);
       if (videoUrl) URL.revokeObjectURL(videoUrl);
     };
@@ -65,9 +68,17 @@ export function VideoAnalysisPage({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || testType !== 'sprint') return;
+    if (!canvas) return;
+    if (canvas.width === 0 || canvas.height === 0) {
+      canvas.width = 960;
+      canvas.height = 540;
+    }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    if (testType !== 'sprint') {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     drawPoseOverlay(ctx, canvas.width, canvas.height, null, {
       isFramingOk: true,
       sprintLines: { startX, finishX },
@@ -113,24 +124,44 @@ export function VideoAnalysisPage({
       const jumpSamples: JumpFrameSample[] = [];
       const sprintSamples: SprintFrameSample[] = [];
 
+      video.pause();
+      video.loop = false;
+      video.muted = true;
+      video.playsInline = true;
+      if (video.readyState < 2) {
+        await new Promise<void>((resolve) => {
+          const onReady = () => {
+            video.removeEventListener('loadeddata', onReady);
+            resolve();
+          };
+          video.addEventListener('loadeddata', onReady);
+          window.setTimeout(() => {
+            video.removeEventListener('loadeddata', onReady);
+            resolve();
+          }, 3000);
+        });
+      }
       video.currentTime = 0;
       await video.play();
       setStatusMsg('Analyzing video frames with MediaPipe Pose...');
 
       let lastVideoTime = -1;
-      let lastTsMs = 0;
 
       await new Promise<void>((resolve) => {
         const step = () => {
           if (video.ended || video.paused) {
+            rafRef.current = null;
             resolve();
             return;
           }
 
           if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
             lastVideoTime = video.currentTime;
-            const tsMs = Math.max(lastTsMs + 1, Math.round(video.currentTime * 1000) + 1);
-            lastTsMs = tsMs;
+            const tsMs = Math.max(
+              landmarkerLastTsRef.current + 1,
+              Math.round(video.currentTime * 1000) + 1
+            );
+            landmarkerLastTsRef.current = tsMs;
 
             if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
               canvas.width = video.videoWidth || 960;
@@ -161,15 +192,16 @@ export function VideoAnalysisPage({
             if (ctx) {
               drawPoseOverlay(ctx, canvas.width, canvas.height, primary, {
                 isFramingOk: q.isAcceptable,
+                pulsePhaseMs: tsMs,
                 sprintLines: testType === 'sprint' ? { startX, finishX } : undefined,
               });
             }
           }
 
-          requestAnimationFrame(step);
+          rafRef.current = requestAnimationFrame(step);
         };
 
-        requestAnimationFrame(step);
+        rafRef.current = requestAnimationFrame(step);
       });
 
       if (testType === 'jump') {
@@ -288,42 +320,60 @@ export function VideoAnalysisPage({
         </div>
 
         {testType === 'sprint' && (
-          <div className="form-grid" style={{ marginBottom: 14 }}>
-            <div className="field">
-              <label htmlFor="sprint-dist">Measured Course Distance (metres)</label>
-              <input
-                id="sprint-dist"
-                type="number"
-                min={5}
-                max={100}
-                className="input"
-                value={distanceM}
-                onChange={(e) => setDistanceM(Number(e.target.value))}
-              />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="sprint-dist">Measured Course Distance (metres)</label>
+                <input
+                  id="sprint-dist"
+                  type="number"
+                  min={5}
+                  max={100}
+                  className="input"
+                  value={distanceM}
+                  onChange={(e) => setDistanceM(Number(e.target.value))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="sprint-start">Start Line X ({Math.round(startX * 100)}%)</label>
+                <input
+                  id="sprint-start"
+                  type="range"
+                  min={0.05}
+                  max={0.95}
+                  step={0.01}
+                  value={startX}
+                  onChange={(e) => setStartX(Number(e.target.value))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="sprint-finish">Finish Line X ({Math.round(finishX * 100)}%)</label>
+                <input
+                  id="sprint-finish"
+                  type="range"
+                  min={0.05}
+                  max={0.95}
+                  step={0.01}
+                  value={finishX}
+                  onChange={(e) => setFinishX(Number(e.target.value))}
+                />
+              </div>
             </div>
-            <div className="field">
-              <label htmlFor="sprint-start">Start Line X ({Math.round(startX * 100)}%)</label>
-              <input
-                id="sprint-start"
-                type="range"
-                min={0.05}
-                max={0.85}
-                step={0.01}
-                value={startX}
-                onChange={(e) => setStartX(Number(e.target.value))}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="sprint-finish">Finish Line X ({Math.round(finishX * 100)}%)</label>
-              <input
-                id="sprint-finish"
-                type="range"
-                min={0.15}
-                max={0.95}
-                step={0.01}
-                value={finishX}
-                onChange={(e) => setFinishX(Number(e.target.value))}
-              />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span className="muted" style={{ fontSize: '0.82rem' }}>
+                Direction: <strong>{finishX > startX ? 'Left → Right' : 'Right → Left'}</strong> &middot; Camera must stay stationary so the runner crosses both lines.
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => {
+                  const prevStart = startX;
+                  setStartX(finishX);
+                  setFinishX(prevStart);
+                }}
+              >
+                Swap Start / Finish Direction
+              </button>
             </div>
           </div>
         )}

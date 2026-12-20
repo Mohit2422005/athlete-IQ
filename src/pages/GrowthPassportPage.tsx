@@ -46,6 +46,33 @@ export function GrowthPassportPage({
   const fitnessIndex = categories ? computeOverallFitnessIndex(categories) : null;
   const recs = categories ? recommendSports(categories) : [];
 
+  const personalBests = {
+    squatReps: athleteRecords
+      .filter((r) => r.testType === 'squat' && r.rawMetrics.validReps !== undefined)
+      .reduce<number | null>((best, r) => Math.max(best ?? -1, r.rawMetrics.validReps ?? 0), null),
+    situpReps: athleteRecords
+      .filter((r) => r.testType === 'situp' && r.rawMetrics.validReps !== undefined)
+      .reduce<number | null>((best, r) => Math.max(best ?? -1, r.rawMetrics.validReps ?? 0), null),
+    jumpCm: athleteRecords
+      .filter((r) => r.testType === 'jump' && r.rawMetrics.jumpHeightCm !== undefined)
+      .reduce<number | null>((best, r) => Math.max(best ?? -1, r.rawMetrics.jumpHeightCm ?? 0), null),
+    sprintMps: athleteRecords
+      .filter((r) => r.testType === 'sprint' && r.rawMetrics.avgSpeedMps !== undefined)
+      .reduce<number | null>((best, r) => Math.max(best ?? -1, r.rawMetrics.avgSpeedMps ?? 0), null),
+  };
+
+  const achievements: string[] = [];
+  if (athleteRecords.length > 0) achievements.push('First AI Assessment');
+  if (athleteRecords.some((a) => a.testType === 'squat' && (a.rawMetrics.validReps ?? 0) >= 15)) {
+    achievements.push('15+ Squats Verified');
+  }
+  if (athleteRecords.some((a) => a.integrity.status === 'VERIFIED_SESSION')) {
+    achievements.push('Verified Camera Session');
+  }
+  if (new Set(athleteRecords.map((a) => a.testType)).size === 4) {
+    achievements.push('All 4 Fitness Pillars Tested');
+  }
+
   useEffect(() => {
     if (!activeAthlete || !categories || !activeAthlete.isPublicPassport) {
       setQrDataUrl(null);
@@ -57,7 +84,7 @@ export function GrowthPassportPage({
     generateQrDataUrl(url).then(setQrDataUrl).catch(() => setQrDataUrl(null));
   }, [activeAthlete, fitnessIndex]);
 
-  if (!activeAthlete) {
+  if (!activeAthlete || !categories) {
     return (
       <StateBanner
         variant="empty"
@@ -72,7 +99,7 @@ export function GrowthPassportPage({
       <div>
         <h1 className="editorial-h1">My Growth Passport</h1>
         <p className="editorial-subtitle">
-          Your portable athletic record with personal bests, assessments, and opt-in QR or coach sharing.
+          Interactive 3D athletic passport with personal bests, milestones, and opt-in QR or coach sharing.
         </p>
       </div>
 
@@ -123,6 +150,10 @@ export function GrowthPassportPage({
         <QrPassportCard
           athlete={activeAthlete}
           assessmentCount={athleteRecords.length}
+          fitnessIndex={fitnessIndex}
+          categories={categories}
+          personalBests={personalBests}
+          achievements={achievements}
           suggestedSports={recs.map((r) => r.sport)}
           qrDataUrl={qrDataUrl}
           shareUrl={shareUrl}

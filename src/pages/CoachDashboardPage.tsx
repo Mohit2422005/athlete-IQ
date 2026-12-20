@@ -1,4 +1,5 @@
 import { CalendarPlus, Lock, MessageSquarePlus, Search, Shield, Users } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { FormEvent, useMemo, useState } from 'react';
 import {
   getAuthorizedCoachAssessments,
@@ -10,6 +11,7 @@ import { CoachShortlistCard } from '../components/cards/CoachShortlistCard';
 import { MetricCard } from '../components/cards/MetricCard';
 import { SportRecommendationCard } from '../components/cards/SportRecommendationCard';
 import { StatusBadge } from '../components/cards/StatusBadge';
+import { AnimatedProgressRing } from '../components/charts/AnimatedMetrics';
 import { StateBanner } from '../components/common/StateBanner';
 import { computeCategoryScores, computeOverallFitnessIndex } from '../engine/scoring';
 import { recommendSports } from '../engine/sportRecommender';
@@ -41,6 +43,7 @@ export function CoachDashboardPage({
   onInviteTrial,
   onAddCoachNote,
 }: CoachDashboardPageProps) {
+  const reduced = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
   const [ageFilter, setAgeFilter] = useState<'ALL' | AgeCategory>('ALL');
   const [districtFilter, setDistrictFilter] = useState('ALL');
@@ -228,6 +231,7 @@ export function CoachDashboardPage({
             <MetricCard
               label="Shared Athletes"
               value={sharedAthletes.length}
+              numericValue={sharedAthletes.length}
               subtext={`${store.athletes.length - sharedAthletes.length} kept private`}
               tone="green"
               whiteBg
@@ -235,6 +239,7 @@ export function CoachDashboardPage({
             <MetricCard
               label="Shortlisted"
               value={store.shortlistedAthleteIds.length}
+              numericValue={store.shortlistedAthleteIds.length}
               subtext="Selected for follow-up"
               tone="coral"
               whiteBg
@@ -242,6 +247,7 @@ export function CoachDashboardPage({
             <MetricCard
               label="Invitations Sent"
               value={store.trialInvitations.length}
+              numericValue={store.trialInvitations.length}
               subtext={`${store.trialInvitations.filter((i) => i.status === 'ACCEPTED').length} accepted`}
               tone="green"
               whiteBg
@@ -249,6 +255,7 @@ export function CoachDashboardPage({
             <MetricCard
               label="Coach Notes"
               value={store.coachNotes.length}
+              numericValue={store.coachNotes.length}
               subtext="Saved evaluations"
               whiteBg
             />
@@ -396,7 +403,13 @@ export function CoachDashboardPage({
 
       {/* /coach/discover — Detailed Shared Profile Review & Coach Notes */}
       {activeRoute === '/coach/discover' && inspectedRow && (
-        <div className="card">
+        <motion.div
+          key={inspectedRow.athlete.id}
+          className="card"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : 0.25 }}
+        >
           <div className="card-header">
             <div>
               <h3 className="card-title">Authorized Profile Review — {inspectedRow.athlete.displayName}</h3>
@@ -408,7 +421,13 @@ export function CoachDashboardPage({
                 {guardianBadge(inspectedRow.athlete)}
               </div>
             </div>
-            <span className="badge badge-green">Fitness Index: {inspectedRow.index}</span>
+            <AnimatedProgressRing
+              value={inspectedRow.index}
+              size={78}
+              strokeWidth={7}
+              tone="green"
+              sublabel="INDEX"
+            />
           </div>
 
           <div className="grid-2" style={{ marginBottom: 18 }}>
@@ -477,7 +496,7 @@ export function CoachDashboardPage({
               </ul>
             )}
           </form>
-        </div>
+        </motion.div>
       )}
 
       {/* /coach/shortlisted */}
@@ -583,20 +602,79 @@ export function CoachDashboardPage({
                 </div>
               </div>
 
-              <div className="grid-2">
+              <div className="grid-2" style={{ marginBottom: 18 }}>
                 {[compareA, compareB].map((entry, idx) => (
-                  <div className="metric-tile" key={`${idx}-${entry.athlete.id}`} style={{ gap: 6 }}>
-                    <strong>{entry.athlete.displayName}</strong>
-                    <span className="muted">
-                      {entry.athlete.ageCategory} &middot; {entry.athlete.district} &middot; {entry.assessmentCount} test(s)
-                    </span>
+                  <div className="metric-tile" key={`${idx}-${entry.athlete.id}`} style={{ gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                      <div>
+                        <span
+                          className={`badge ${idx === 0 ? 'badge-green' : 'badge-coral'}`}
+                          style={{ marginBottom: 4 }}
+                        >
+                          Athlete {idx === 0 ? 'A' : 'B'}
+                        </span>
+                        <strong style={{ display: 'block', fontSize: '1.05rem' }}>{entry.athlete.displayName}</strong>
+                        <span className="muted" style={{ fontSize: '0.8rem' }}>
+                          {entry.athlete.ageCategory} &middot; {entry.athlete.district} &middot; {entry.assessmentCount} test(s)
+                        </span>
+                      </div>
+                      <AnimatedProgressRing
+                        value={entry.index}
+                        size={74}
+                        strokeWidth={7}
+                        tone={idx === 0 ? 'green' : 'coral'}
+                        sublabel="IDX"
+                      />
+                    </div>
                     {guardianBadge(entry.athlete)}
-                    <span className="metric-value green" style={{ fontSize: '1.5rem' }}>
-                      Index: {entry.index}
-                    </span>
-                    <span className="muted">
-                      Speed: {entry.cats.speed ?? '—'} &middot; Power: {entry.cats.lowerBodyPower ?? '—'} &middot; Core: {entry.cats.coreEndurance ?? '—'} &middot; Control: {entry.cats.movementControl ?? '—'}
-                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Animated Side-by-Side Pillar Comparison Chart */}
+              <div className="category-chart-list">
+                {(
+                  [
+                    { label: 'Fitness Index', a: compareA.index, b: compareB.index },
+                    { label: 'Speed', a: compareA.cats.speed, b: compareB.cats.speed },
+                    { label: 'Lower-Body Power', a: compareA.cats.lowerBodyPower, b: compareB.cats.lowerBodyPower },
+                    { label: 'Core Endurance', a: compareA.cats.coreEndurance, b: compareB.cats.coreEndurance },
+                    { label: 'Movement Control', a: compareA.cats.movementControl, b: compareB.cats.movementControl },
+                  ] as { label: string; a: number | null; b: number | null }[]
+                ).map((metric) => (
+                  <div key={metric.label} className="compare-bar-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                      <strong style={{ fontSize: '0.9rem' }}>{metric.label}</strong>
+                      <div style={{ display: 'flex', gap: 12, fontSize: '0.82rem', fontFamily: 'var(--font-mono)' }}>
+                        <span style={{ color: 'var(--perf-green)', fontWeight: 700 }}>
+                          {compareA.athlete.displayName}: {metric.a ?? 'Not tested'}
+                        </span>
+                        <span style={{ color: 'var(--action-coral)', fontWeight: 700 }}>
+                          {compareB.athlete.displayName}: {metric.b ?? 'Not tested'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="compare-dual-bars">
+                      <div className="category-bar-track" aria-hidden="true">
+                        <motion.div
+                          className="category-bar-fill"
+                          style={{ backgroundColor: 'var(--perf-green)' }}
+                          initial={reduced ? { width: `${metric.a ?? 0}%` } : { width: '0%' }}
+                          animate={{ width: `${Math.min(100, Math.max(0, metric.a ?? 0))}%` }}
+                          transition={{ duration: reduced ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                        />
+                      </div>
+                      <div className="category-bar-track" aria-hidden="true">
+                        <motion.div
+                          className="category-bar-fill"
+                          style={{ backgroundColor: 'var(--action-coral)' }}
+                          initial={reduced ? { width: `${metric.b ?? 0}%` } : { width: '0%' }}
+                          animate={{ width: `${Math.min(100, Math.max(0, metric.b ?? 0))}%` }}
+                          transition={{ duration: reduced ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>

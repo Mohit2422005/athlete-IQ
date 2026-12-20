@@ -1,6 +1,6 @@
 import { CALIBRATION_CONFIG } from '../config/calibration';
 import { PoseLandmark, SprintAnalysisResult } from '../types/pose';
-import { getVisibility, midpoint, POSE_IDX } from './geometry';
+import { getVisibility, isValidLandmark, midpoint, POSE_IDX } from './geometry';
 
 export interface SprintFrameSample {
   timeSec: number;
@@ -44,24 +44,34 @@ export function analyzeSprintVideo(
   }
 
   const direction = finishX > startX ? 1 : -1;
-  const tracked: { timeSec: number; hipX: number }[] = [];
+  const tracked: { sampleIdx: number; timeSec: number; hipX: number }[] = [];
 
-  for (const s of samples) {
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
     if (!s.landmarks || s.landmarks.length < 25) continue;
     const lh = s.landmarks[POSE_IDX.LEFT_HIP];
     const rh = s.landmarks[POSE_IDX.RIGHT_HIP];
+    const visL = isValidLandmark(lh) ? getVisibility(lh) : 0;
+    const visR = isValidLandmark(rh) ? getVisibility(rh) : 0;
+
+    let hipX: number;
     if (
-      getVisibility(lh) < CALIBRATION_CONFIG.minLandmarkVisibility &&
-      getVisibility(rh) < CALIBRATION_CONFIG.minLandmarkVisibility
+      visL >= CALIBRATION_CONFIG.minLandmarkVisibility &&
+      visR >= CALIBRATION_CONFIG.minLandmarkVisibility
     ) {
+      hipX = midpoint(lh, rh).x;
+    } else if (visL >= CALIBRATION_CONFIG.minLandmarkVisibility) {
+      hipX = lh.x;
+    } else if (visR >= CALIBRATION_CONFIG.minLandmarkVisibility) {
+      hipX = rh.x;
+    } else {
       continue;
     }
-    const hipMid = midpoint(lh, rh);
-    tracked.push({ timeSec: s.timeSec, hipX: hipMid.x });
+
+    tracked.push({ sampleIdx: i, timeSec: s.timeSec, hipX });
   }
 
-  const trackedRatio = tracked.length / Math.max(1, samples.length);
-  if (tracked.length < 4 || trackedRatio < cfg.minTrackedRatio) {
+  if (tracked.length < 4) {
     return {
       reliable: false,
       distanceM,
@@ -69,11 +79,20 @@ export function analyzeSprintVideo(
       avgSpeedMps: null,
       startCrossingSec: null,
       finishCrossingSec: null,
-      rejectionReason: 'Unreliable video: insufficient hip-midpoint tracking across frames.',
+      rejectionReason: `Unreliable video: insufficient hip tracking (${tracked.length}/${samples.length} frames tracked).`,
     };
   }
 
-  const findCrossingTime = (lineX: number, fromIndex: number): { timeSec: number; index: number } | null => {
+  const xs = tracked.map((t) => t.hipX);
+  const minPct = Math.round(Math.min(...xs) * 100);
+  const maxPct = Math.round(Math.max(...xs) * 100);
+  const firstPct = Math.round(xs[0] * 100);
+  const lastPct = Math.round(xs[xs.length - 1] * 100);
+
+  const findCrossingTime = (
+    lineX: number,
+    fromIndex: number
+  ): { timeSec: number; index: number } | null => {
     for (let i = Math.max(1, fromIndex); i < tracked.length; i++) {
       const prev = tracked[i - 1];
       const cur = tracked[i];
@@ -102,7 +121,7 @@ export function analyzeSprintVideo(
       avgSpeedMps: null,
       startCrossingSec: null,
       finishCrossingSec: null,
-      rejectionReason: 'Athlete hip midpoint never crossed the start reference line.',
+      rejectionReason: `Runner hip (observed ${firstPct}%→${lastPct}%, span ${minPct}%–${maxPct}%) never crossed Start Line (${Math.round(startX * 100)}%). Use a stationary camera or adjust Start/Finish lines or swap direction.`,
     };
   }
 
@@ -115,7 +134,26 @@ export function analyzeSprintVideo(
       avgSpeedMps: null,
       startCrossingSec: Number(startCross.timeSec.toFixed(3)),
       finishCrossingSec: null,
-      rejectionReason: 'Athlete hip midpoint never crossed the finish reference line after start.',
+      rejectionReason: `Runner crossed Start (${Math.round(startX * 100)}%) at ${startCross.timeSec.toFixed(2)}s, but hip (span ${minPct}%–${maxPct}%) never reached Finish (${Math.round(finishX * 100)}%). Move Finish inside ${maxPct}% or use a wider stationary camera.`,
+    };
+  }
+
+  // Verify tracking continuity specifically across the in-course segment [startCross .. finishCross]
+  const startSampleIdx = tracked[Math.max(0, startCross.index - 1)].sampleIdx;
+  const endSampleIdx = tracked[finishCross.index].sampleIdx;
+  const segmentTotalFrames = Math.max(1, endSampleIdx - startSampleIdx + 1);
+  const segmentTrackedFrames = finishCross.index - Math.max(0, startCross.index - 1) + 1;
+  const segmentTrackedRatio = segmentTrackedFrames / segmentTotalFrames;
+
+  if (segmentTrackedRatio < cfg.minTrackedRatio) {
+    return {
+      reliable: false,
+      distanceM,
+      elapsedSec: null,
+      avgSpeedMps: null,
+      startCrossingSec: Number(startCross.timeSec.toFixed(3)),
+      finishCrossingSec: Number(finishCross.timeSec.toFixed(3)),
+      rejectionReason: `Unreliable video: hip tracking dropped between Start and Finish (${Math.round(segmentTrackedRatio * 100)}% continuity).`,
     };
   }
 

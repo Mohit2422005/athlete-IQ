@@ -1,4 +1,5 @@
 import { Eye, Star } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AthleteProfile, CategoryScores } from '../../types/athlete';
 
 interface CoachShortlistCardProps {
@@ -20,8 +21,14 @@ export function CoachShortlistCard({
   onToggleShortlist,
   onInspect,
 }: CoachShortlistCardProps) {
+  const reduced = useReducedMotion();
+
   return (
-    <tr>
+    <motion.tr
+      initial={reduced ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduced ? 0 : 0.22 }}
+    >
       <td>
         <strong>{athlete.displayName}</strong>{' '}
         {athlete.isDemo && <span className="badge badge-demo">DEMO DATA</span>}
@@ -37,14 +44,20 @@ export function CoachShortlistCard({
       </td>
       <td>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button
+          <motion.button
+            type="button"
             className={`btn btn-sm ${shortlisted ? 'btn-green' : ''}`}
+            whileTap={reduced ? undefined : { scale: 0.94 }}
+            animate={reduced ? undefined : { scale: shortlisted ? [1, 1.05, 1] : 1 }}
+            transition={{ duration: 0.2 }}
             onClick={() => onToggleShortlist(athlete.id)}
           >
-            <Star size={14} /> {shortlisted ? 'Shortlisted' : 'Shortlist'}
-          </button>
+            <Star size={14} fill={shortlisted ? 'currentColor' : 'none'} />{' '}
+            {shortlisted ? 'Shortlisted' : 'Shortlist'}
+          </motion.button>
           {onInspect && (
             <button
+              type="button"
               className={`btn btn-sm ${isInspected ? 'btn-primary' : ''}`}
               onClick={() => onInspect(athlete.id)}
             >
@@ -53,6 +66,6 @@ export function CoachShortlistCard({
           )}
         </div>
       </td>
-    </tr>
+    </motion.tr>
   );
 }

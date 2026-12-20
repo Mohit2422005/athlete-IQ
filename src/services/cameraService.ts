@@ -1,7 +1,7 @@
 import { I18N_MAP } from '../config/i18n';
 import { LanguageCode } from '../types/athlete';
 
-export type CameraErrorCode = 'denied' | 'unavailable' | 'unknown';
+export type CameraErrorCode = 'denied' | 'unavailable' | 'busy' | 'unknown';
 
 export interface CameraStartResult {
   stream: MediaStream;
@@ -14,7 +14,13 @@ export function mapCameraError(err: unknown, language: LanguageCode): { code: Ca
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
     return { code: 'denied', message: strings.cameraDenied };
   }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'NotReadableError') {
+  if (name === 'NotReadableError' || name === 'TrackStartError') {
+    return {
+      code: 'busy',
+      message: 'Camera is busy or locked by another app/tab. Close other camera apps and retry.',
+    };
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
     return { code: 'unavailable', message: strings.cameraUnavailable };
   }
   return {
@@ -31,14 +37,27 @@ export async function startWebcamStream(
     throw new Error('Browser does not support camera access (getUserMedia).');
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: {
-      facingMode,
-      width: { ideal: 960 },
-      height: { ideal: 540 },
-    },
-    audio: false,
-  });
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode,
+        width: { ideal: 960 },
+        height: { ideal: 540 },
+      },
+      audio: false,
+    });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      throw err;
+    }
+    // Fallback to default video constraint for USB/external drivers rejecting facingMode or dimensions
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false,
+    });
+  }
 
   videoEl.srcObject = stream;
   await videoEl.play();
