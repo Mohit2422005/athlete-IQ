@@ -5,7 +5,7 @@ import { StateBanner } from '../components/common/StateBanner';
 import { computeCategoryScores, computeOverallFitnessIndex } from '../engine/scoring';
 import { recommendSports } from '../engine/sportRecommender';
 import {
-  decodePassportPayload,
+  decodePassportFromLocation,
   encodePassportUrl,
   generateQrDataUrl,
   PassportSharePayload,
@@ -19,6 +19,8 @@ interface GrowthPassportPageProps {
   onToggleCoachSharing: (athleteId: string, shared: boolean) => void;
 }
 
+const QR_ORIGIN_STORAGE_KEY = 'athlete_iq_qr_origin_v1';
+
 export function GrowthPassportPage({
   activeAthlete,
   assessments,
@@ -27,15 +29,31 @@ export function GrowthPassportPage({
 }: GrowthPassportPageProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string>('');
+  const [qrOriginOverride, setQrOriginOverride] = useState<string>(() => {
+    try {
+      return localStorage.getItem(QR_ORIGIN_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [decodedPreview, setDecodedPreview] = useState<PassportSharePayload | null>(null);
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes('data=')) {
-      const dataPart = hash.split('data=')[1];
-      setDecodedPreview(decodePassportPayload(dataPart));
-    }
+    setDecodedPreview(decodePassportFromLocation());
   }, []);
+
+  const handleQrOriginChange = (nextOrigin: string) => {
+    setQrOriginOverride(nextOrigin);
+    try {
+      if (nextOrigin.trim()) {
+        localStorage.setItem(QR_ORIGIN_STORAGE_KEY, nextOrigin.trim());
+      } else {
+        localStorage.removeItem(QR_ORIGIN_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage failures
+    }
+  };
 
   const athleteRecords = activeAthlete
     ? assessments.filter((a) => a.athleteId === activeAthlete.id)
@@ -79,10 +97,10 @@ export function GrowthPassportPage({
       setShareUrl('');
       return;
     }
-    const url = encodePassportUrl(activeAthlete, fitnessIndex, categories);
+    const url = encodePassportUrl(activeAthlete, fitnessIndex, categories, qrOriginOverride);
     setShareUrl(url);
     generateQrDataUrl(url).then(setQrDataUrl).catch(() => setQrDataUrl(null));
-  }, [activeAthlete, fitnessIndex]);
+  }, [activeAthlete, fitnessIndex, qrOriginOverride]);
 
   if (!activeAthlete || !categories) {
     return (
@@ -157,6 +175,8 @@ export function GrowthPassportPage({
           suggestedSports={recs.map((r) => r.sport)}
           qrDataUrl={qrDataUrl}
           shareUrl={shareUrl}
+          qrOriginOverride={qrOriginOverride}
+          onChangeQrOrigin={handleQrOriginChange}
         />
       </div>
     </div>

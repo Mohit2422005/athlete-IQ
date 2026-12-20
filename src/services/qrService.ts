@@ -16,7 +16,8 @@ export interface PassportSharePayload {
 export function encodePassportUrl(
   athlete: AthleteProfile,
   fitnessIndex: number | null,
-  categories: CategoryScores
+  categories: CategoryScores,
+  baseUrlOverride?: string
 ): string {
   const payload: PassportSharePayload = {
     v: 1,
@@ -30,8 +31,11 @@ export function encodePassportUrl(
     demo: athlete.isDemo,
   };
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://athlete-iq.local';
-  return `${origin}/#passport?data=${encodeURIComponent(encoded)}`;
+  const defaultOrigin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://athlete-iq.local';
+  const rawOrigin = baseUrlOverride?.trim() ? baseUrlOverride.trim() : defaultOrigin;
+  const normalizedOrigin = rawOrigin.replace(/\/+$/, '');
+  return `${normalizedOrigin}/#passport?data=${encodeURIComponent(encoded)}`;
 }
 
 export function decodePassportPayload(encoded: string): PassportSharePayload | null {
@@ -47,13 +51,31 @@ export function decodePassportPayload(encoded: string): PassportSharePayload | n
   }
 }
 
+export function decodePassportFromLocation(loc?: {
+  hash?: string;
+  search?: string;
+}): PassportSharePayload | null {
+  const hash = loc?.hash ?? (typeof window !== 'undefined' ? window.location.hash : '');
+  const search = loc?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
+
+  for (const part of [hash, search]) {
+    if (!part) continue;
+    const match = part.match(/data=([^&]+)/);
+    if (match?.[1]) {
+      const decoded = decodePassportPayload(match[1]);
+      if (decoded) return decoded;
+    }
+  }
+  return null;
+}
+
 export async function generateQrDataUrl(text: string): Promise<string> {
   return QRCode.toDataURL(text, {
     width: 240,
     margin: 2,
     color: {
-      dark: '#070d1a',
-      light: '#f8fafc',
+      dark: '#20211E',
+      light: '#FFFFFF',
     },
   });
 }

@@ -26,6 +26,8 @@ interface QrPassportCardProps {
   suggestedSports: string[];
   qrDataUrl: string | null;
   shareUrl: string;
+  qrOriginOverride: string;
+  onChangeQrOrigin: (nextOrigin: string) => void;
 }
 
 export function QrPassportCard({
@@ -38,7 +40,13 @@ export function QrPassportCard({
   suggestedSports,
   qrDataUrl,
   shareUrl,
+  qrOriginOverride,
+  onChangeQrOrigin,
 }: QrPassportCardProps) {
+  const isLocalhostShare =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+    !qrOriginOverride.trim();
   const reduced = useReducedMotion();
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -270,6 +278,28 @@ export function QrPassportCard({
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? 'Link Copied' : 'Copy Passport Link'}
             </button>
+
+            <div className="field" style={{ width: '100%', textAlign: 'left', marginTop: 4 }}>
+              <label htmlFor="qr-host-origin" style={{ fontSize: '0.76rem' }}>
+                Mobile Scan Host URL (same Wi-Fi LAN IP or live domain)
+              </label>
+              <input
+                id="qr-host-origin"
+                className="input"
+                style={{ minHeight: 34, fontSize: '0.8rem', padding: '6px 10px' }}
+                placeholder={typeof window !== 'undefined' ? window.location.origin : 'http://192.168.1.10:4180'}
+                value={qrOriginOverride}
+                onChange={(e) => onChangeQrOrigin(e.target.value)}
+              />
+            </div>
+
+            {isLocalhostShare && (
+              <div className="alert alert-warning" style={{ fontSize: '0.76rem', textAlign: 'left' }}>
+                <span>
+                  Phones cannot open <code>localhost</code> links. Enter your laptop&apos;s Wi-Fi URL above (for example <code>http://&lt;your-ip&gt;:4180</code>) or open the site via your LAN IP before scanning.
+                </span>
+              </div>
+            )}
           </>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>

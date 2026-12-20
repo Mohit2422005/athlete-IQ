@@ -20,6 +20,7 @@ import {
   resolveGuardedRoute,
 } from './auth/rbac';
 import { Header } from './components/layout/Header';
+import { PublicQrPassportView } from './components/cards/PublicQrPassportView';
 import { NavItem, Sidebar } from './components/layout/Sidebar';
 import {
   AppMotionProvider,
@@ -37,6 +38,7 @@ import { RegistrationPage } from './pages/RegistrationPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { TrainingRoadmapPage } from './pages/TrainingRoadmapPage';
 import { VideoAnalysisPage } from './pages/VideoAnalysisPage';
+import { decodePassportFromLocation, PassportSharePayload } from './services/qrService';
 import {
   addAssessmentRecord,
   addAthleteRecord,
@@ -102,11 +104,13 @@ function readCurrentPath(): string {
 }
 
 function syncBrowserUrl(route: AppRoute, replace = false): void {
+  const hash = window.location.hash;
+  const targetUrl = hash ? `${route}${hash}` : route;
   if (window.location.pathname !== route) {
     if (replace) {
-      window.history.replaceState(null, '', route);
+      window.history.replaceState(null, '', targetUrl);
     } else {
-      window.history.pushState(null, '', route);
+      window.history.pushState(null, '', targetUrl);
     }
   }
 }
@@ -116,6 +120,9 @@ export function App() {
   const session = store.authSession;
 
   const [requestedRoute, setRequestedRoute] = useState<string>(() => readCurrentPath());
+  const [scannedPassport, setScannedPassport] = useState<PassportSharePayload | null>(() =>
+    decodePassportFromLocation()
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [liveTestPreset, setLiveTestPreset] = useState<'squat' | 'situp'>('squat');
   const [videoTestPreset, setVideoTestPreset] = useState<'jump' | 'sprint'>('jump');
@@ -128,20 +135,30 @@ export function App() {
   }, [guardedRoute]);
 
   useEffect(() => {
-    const onPopState = () => {
+    const syncLocation = () => {
       setRequestedRoute(readCurrentPath());
+      setScannedPassport(decodePassportFromLocation());
     };
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
-    window.addEventListener('popstate', onPopState);
+    window.addEventListener('popstate', syncLocation);
+    window.addEventListener('hashchange', syncLocation);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     return () => {
-      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('popstate', syncLocation);
+      window.removeEventListener('hashchange', syncLocation);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+
+  const clearScannedPassport = () => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname || '/login');
+    }
+    setScannedPassport(null);
+  };
 
   const navigateTo = (
     target: AppRoute,
@@ -175,6 +192,17 @@ export function App() {
     saveStore(next);
     setStore(next);
   };
+
+  // Public opt-in QR passport view works on any phone camera scan without requiring login
+  if (scannedPassport && (!session || guardedRoute === '/login' || session.role === 'COACH')) {
+    return (
+      <AppMotionProvider>
+        <PageTransition routeKey="public-qr-passport">
+          <PublicQrPassportView payload={scannedPassport} onClose={clearScannedPassport} />
+        </PageTransition>
+      </AppMotionProvider>
+    );
+  }
 
   // Unauthenticated -> render Role Selection & Demo Login screen
   if (!session || guardedRoute === '/login') {
