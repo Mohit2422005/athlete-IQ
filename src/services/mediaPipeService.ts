@@ -1,7 +1,8 @@
 import { FilesetResolver, PoseLandmarker, PoseLandmarkerResult } from '@mediapipe/tasks-vision';
 
-export const MEDIAPIPE_WASM_PATH = '/mediapipe/wasm';
-export const MEDIAPIPE_MODEL_PATH = '/mediapipe/pose_landmarker_lite.task';
+const BASE_URL = (import.meta.env.BASE_URL ?? '/').replace(/\/?$/, '/');
+export const MEDIAPIPE_WASM_PATH = `${BASE_URL}mediapipe/wasm`;
+export const MEDIAPIPE_MODEL_PATH = `${BASE_URL}mediapipe/pose_landmarker_lite.task`;
 
 export type ModelLoadProgressCallback = (pct: number, label: string) => void;
 

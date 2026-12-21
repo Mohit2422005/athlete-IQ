@@ -1,13 +1,15 @@
-const CACHE_NAME = 'athlete-iq-offline-v2';
+const CACHE_NAME = 'athlete-iq-offline-v3';
+const SCOPE_PATH = new URL('./', self.location.href).pathname;
+
 const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/mediapipe/pose_landmarker_lite.task',
-  '/mediapipe/wasm/vision_wasm_internal.js',
-  '/mediapipe/wasm/vision_wasm_internal.wasm',
-  '/mediapipe/wasm/vision_wasm_nosimd_internal.js',
-  '/mediapipe/wasm/vision_wasm_nosimd_internal.wasm',
+  SCOPE_PATH,
+  `${SCOPE_PATH}index.html`,
+  `${SCOPE_PATH}manifest.webmanifest`,
+  `${SCOPE_PATH}mediapipe/pose_landmarker_lite.task`,
+  `${SCOPE_PATH}mediapipe/wasm/vision_wasm_internal.js`,
+  `${SCOPE_PATH}mediapipe/wasm/vision_wasm_internal.wasm`,
+  `${SCOPE_PATH}mediapipe/wasm/vision_wasm_nosimd_internal.js`,
+  `${SCOPE_PATH}mediapipe/wasm/vision_wasm_nosimd_internal.wasm`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,7 +42,11 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request).then((c) => c || caches.match('/index.html')))
+        .catch(() =>
+          caches
+            .match(event.request)
+            .then((c) => c || caches.match(`${SCOPE_PATH}index.html`))
+        )
     );
     return;
   }

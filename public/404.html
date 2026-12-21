@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Athlete IQ — Redirecting...</title>
+    <script>
+      (function () {
+        var l = window.location;
+        var pathSegmentsToKeep = 1; // Keep /<repo-name> on GitHub Pages
+        var parts = l.pathname.split('/');
+        var base = parts.slice(0, 1 + pathSegmentsToKeep).join('/');
+        var rest = '/' + parts.slice(1 + pathSegmentsToKeep).join('/');
+        var query = l.search ? '&q=' + encodeURIComponent(l.search.slice(1)) : '';
+        l.replace(
+          l.protocol + '//' + l.host + base + '/?p=' + encodeURIComponent(rest) + query + l.hash
+        );
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

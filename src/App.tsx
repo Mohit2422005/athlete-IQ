@@ -96,17 +96,38 @@ const COACH_MOBILE_TABS: { id: PageId; label: string; icon: typeof LayoutDashboa
   { id: '/coach/invitations', label: 'Invites', icon: CalendarPlus },
 ];
 
+const APP_BASE = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
+
+function stripBase(pathname: string): string {
+  if (APP_BASE && pathname.startsWith(APP_BASE)) {
+    const rest = pathname.slice(APP_BASE.length);
+    return rest || '/';
+  }
+  return pathname || '/';
+}
+
+function withBase(route: AppRoute): string {
+  return APP_BASE ? `${APP_BASE}${route}` : route;
+}
+
 function readCurrentPath(): string {
   if (window.location.hash.startsWith('#passport')) {
     return '/athlete/passport';
   }
-  return window.location.pathname || '/login';
+  const params = new URLSearchParams(window.location.search);
+  const redirectedRoute = params.get('p');
+  if (redirectedRoute && redirectedRoute.startsWith('/')) {
+    return redirectedRoute;
+  }
+  const stripped = stripBase(window.location.pathname || '/');
+  return stripped === '/' ? '/login' : stripped;
 }
 
 function syncBrowserUrl(route: AppRoute, replace = false): void {
+  const fullRoute = withBase(route);
   const hash = window.location.hash;
-  const targetUrl = hash ? `${route}${hash}` : route;
-  if (window.location.pathname !== route) {
+  const targetUrl = hash ? `${fullRoute}${hash}` : fullRoute;
+  if (window.location.pathname !== fullRoute || window.location.search.includes('p=')) {
     if (replace) {
       window.history.replaceState(null, '', targetUrl);
     } else {
@@ -155,7 +176,11 @@ export function App() {
 
   const clearScannedPassport = () => {
     if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname || '/login');
+      const fallbackPath =
+        window.location.pathname && window.location.pathname !== '/'
+          ? window.location.pathname
+          : withBase('/login');
+      window.history.replaceState(null, '', fallbackPath);
     }
     setScannedPassport(null);
   };

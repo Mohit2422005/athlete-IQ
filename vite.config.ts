@@ -10,10 +10,10 @@ function spaPreviewFallback(): Plugin {
       server.middlewares.use((req, _res, next) => {
         const url = req.url?.split('?')[0] ?? '/';
         const isFileAsset =
-          url.startsWith('/assets/') ||
-          url.startsWith('/mediapipe/') ||
-          url === '/sw.js' ||
-          url === '/manifest.webmanifest' ||
+          url.includes('/assets/') ||
+          url.includes('/mediapipe/') ||
+          url.endsWith('/sw.js') ||
+          url.endsWith('/manifest.webmanifest') ||
           path.extname(url) !== '';
         if (!isFileAsset && fs.existsSync(path.resolve('dist/index.html'))) {
           req.url = '/index.html';
@@ -25,6 +25,7 @@ function spaPreviewFallback(): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [react(), spaPreviewFallback()],
   build: {
     outDir: 'dist',

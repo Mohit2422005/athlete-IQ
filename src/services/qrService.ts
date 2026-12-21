@@ -33,9 +33,13 @@ export function encodePassportUrl(
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   const defaultOrigin =
     typeof window !== 'undefined' ? window.location.origin : 'https://athlete-iq.local';
-  const rawOrigin = baseUrlOverride?.trim() ? baseUrlOverride.trim() : defaultOrigin;
+  const hasOverride = Boolean(baseUrlOverride?.trim());
+  const rawOrigin = hasOverride ? baseUrlOverride!.trim() : defaultOrigin;
   const normalizedOrigin = rawOrigin.replace(/\/+$/, '');
-  return `${normalizedOrigin}/#passport?data=${encodeURIComponent(encoded)}`;
+  const basePath = hasOverride
+    ? '/'
+    : (import.meta.env.BASE_URL ?? '/').replace(/\/?$/, '/');
+  return `${normalizedOrigin}${basePath}#passport?data=${encodeURIComponent(encoded)}`;
 }
 
 export function decodePassportPayload(encoded: string): PassportSharePayload | null {
