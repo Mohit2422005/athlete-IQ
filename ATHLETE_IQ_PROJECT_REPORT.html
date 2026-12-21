@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATHLETE IQ — Project Submission Report (Team Knit Wits)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm;
+    }
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F4;
+      --muted: #F0F0EA;
+      --text: #20211E;
+      --sub: #5E5F59;
+      --coral: #F15A36;
+      --green: #21865B;
+      --amber: #A96712;
+      --border: #E2E2DA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: #F4F4EF;
+      margin: 0;
+      padding: 24px 16px;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .page-sheet {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 42px;
+      box-shadow: 0 10px 30px rgba(32, 33, 30, 0.06);
+    }
+    .print-toolbar {
+      max-width: 860px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #20211E;
+      color: #FFFFFF;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .print-btn {
+      background: var(--coral);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .hero-banner {
+      border-left: 5px solid var(--coral);
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    h2 {
+      margin: 24px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--surface);
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      page-break-after: avoid;
+    }
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: var(--text);
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 0 0 12px; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      background: var(--muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 12.5px;
+      break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .meta-grid th { width: 28%; }
+    .diagram-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0 16px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(33, 134, 91, 0.12);
+      color: var(--green);
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      break-inside: avoid;
+    }
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+        font-size: 12px;
+      }
+      .print-toolbar { display: none; }
+      .page-sheet {
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <span><strong>Print / Export Ready:</strong> Click Save as PDF (choose <em>Save as PDF</em> &rarr; enable <em>Background graphics</em>).</span>
+    <button class="print-btn" onclick="window.print()">Save / Print as PDF</button>
+  </div>
+
+  <div class="page-sheet">
+    <div class="hero-banner">
+      <span class="eyebrow">Project Submission Report</span>
+      <h1>ATHLETE IQ</h1>
+      <p class="subtitle">AI-Powered Grassroots Sports Talent Identification &amp; Athlete Development Platform</p>
+    </div>
+
+    <table class="meta-grid">
+      <tbody>
+        <tr><th>Project Name</th><td>ATHLETE IQ (<code>athlete-iq-preview</code>)</td></tr>
+        <tr><th>Team Name</th><td>Knit Wits (Solo Participant)</td></tr>
+        <tr><th>Author</th><td>Mohit S S</td></tr>
+        <tr><th>Degree / Department</th><td>B.Tech Artificial Intelligence and Data Science</td></tr>
+        <tr><th>Institution</th><td>Misrimal Navajee Munoth Jain Engineering College</td></tr>
+        <tr><th>Submission Date</th><td>December 21, 2026</td></tr>
+        <tr><th>Target Users</th><td>Rural &amp; Underserved Athletes (Primary), Coaches &amp; Scouts (Secondary), School PE Facilitators</td></tr>
+        <tr><th>Deployment Model</th><td>100% Browser-Native, Offline-First PWA (Zero External Paid AI APIs)</td></tr>
+        <tr><th>Verified Build Status</th><td><span class="badge">Git 4d11968 &middot; 12 Vitest Suites (42 Tests Passed) &middot; Vite Production Build Clean</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>1. Executive Summary</h2>
+    <p>
+      Millions of talented young athletes across rural and semi-urban India lack access to qualified coaches, timing gates, force plates, or structured physical talent camps. <strong>ATHLETE IQ</strong> bridges this gap by turning any standard laptop or smartphone camera into a self-service biomechanics assessment tool, talent scorecard, and structured beginner training coach.
+    </p>
+    <p>
+      Using <strong>local on-device Computer Vision (<code>@mediapipe/tasks-vision</code>)</strong>, deterministic biomechanical state machines, and an offline-first Progressive Web App architecture, athletes independently record fitness tests, receive instant audio-visual coaching feedback in regional languages, track long-term progress, and voluntarily share a tamper-conscious QR Growth Passport with verified scouts — at <strong>zero recurring cloud AI cost per athlete</strong>.
+    </p>
+
+    <h2>2. Problem Statement &amp; Solution Approach</h2>
+    <h3>2.1 The Grassroots Challenge</h3>
+    <ul>
+      <li><strong>Inaccessible Testing Infrastructure:</strong> Standard sports talent centers are concentrated in metro cities, leaving school and district-level athletes unseen.</li>
+      <li><strong>Subjective Screening:</strong> Manual rep counting suffers from inconsistent depth standards and fatigue bias.</li>
+      <li><strong>Connectivity &amp; Cost Barriers:</strong> Cloud-based video AI APIs require high upload bandwidth, server GPUs, and recurring fees unsuitable for rural schools.</li>
+      <li><strong>Youth Data Privacy:</strong> Young athletes' personal videos and identities must stay protected rather than exposed publicly by default.</li>
+    </ul>
+
+    <h3>2.2 The ATHLETE IQ Solution</h3>
+    <ol>
+      <li><strong>On-Device Pose AI:</strong> Runs Google MediaPipe Pose Landmarker (<code>pose_landmarker_lite.task</code>) directly inside the browser via local WebAssembly (<code>public/mediapipe/wasm</code>), requiring no video uploads to external servers.</li>
+      <li><strong>Genuine Form Verification:</strong> Rejects half squats, incomplete sit-ups, panning sprint clips, and low-visibility frames instead of inflating rep counts or fabricating scores.</li>
+      <li><strong>Consent-First Discovery:</strong> Profiles are private by default (<code>isPublicPassport: false</code>, <code>sharedWithCoaches: false</code>), include guardian consent capture for under-18 athletes, and never expose raw assessment videos to coaches.</li>
+    </ol>
+
+    <h2>3. User Roles &amp; End-to-End Workflow</h2>
+    <p>ATHLETE IQ enforces strict prototype Role-Based Access Control (RBAC) separating <code>/athlete/*</code> and <code>/coach/*</code> namespaces, alongside an unauthenticated read-only QR Passport scanner view.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 780 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Athlete IQ User Role Workflow">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#5E5F59" />
+          </marker>
+        </defs>
+        <rect x="12" y="88" width="145" height="58" rx="8" fill="#FFFFFF" stroke="#20211E" stroke-width="1.6"/>
+        <text x="84.5" y="113" text-anchor="middle" font-size="11.5" font-weight="700" fill="#20211E">Role Select &amp; Login</text>
+        <text x="84.5" y="130" text-anchor="middle" font-size="10" fill="#5E5F59">/login</text>
+
+        <rect x="210" y="14" width="180" height="56" rx="8" fill="#FFF4F1" stroke="#F15A36" stroke-width="1.6"/>
+        <text x="300" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#20211E">Athlete Dashboard</text>
+        <text x="300" y="55" text-anchor="middle" font-size="10" fill="#5E5F59">Live Squat/Sit-up &amp; Video Jump/Sprint</text>
+
+        <rect x="210" y="90" width="180" height="54" rx="8" fill="#F0FAF5" stroke="#21865B" stroke-width="1.6"/>
+        <text x="300" y="113" text-anchor="middle" font-size="11.5" font-weight="700" fill="#20211E">Coach Dashboard</text>
+        <text x="300" y="130" text-anchor="middle" font-size="10" fill="#5E5F59">Shared Athletes &amp; Compare</text>
+
+        <rect x="210" y="166" width="180" height="54" rx="8" fill="#FFFFFF" stroke="#A96712" stroke-width="1.6"/>
+        <text x="300" y="189" text-anchor="middle" font-size="11.5" font-weight="700" fill="#20211E">Public QR View</text>
+        <text x="300" y="206" text-anchor="middle" font-size="10" fill="#5E5F59">No-Login Mobile Scan Snapshot</text>
+
+        <rect x="455" y="14" width="145" height="56" rx="8" fill="#FFFFFF" stroke="#E2E2DA" stroke-width="1.6"/>
+        <text x="527.5" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">Results &amp; Scorecard</text>
+        <text x="527.5" y="55" text-anchor="middle" font-size="10" fill="#5E5F59">Sport Fit &amp; 7-Day Plan</text>
+
+        <rect x="630" y="14" width="135" height="56" rx="8" fill="#FFFFFF" stroke="#21865B" stroke-width="1.6"/>
+        <text x="697.5" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">3D Passport &amp; QR</text>
+        <text x="697.5" y="55" text-anchor="middle" font-size="10" fill="#5E5F59">Opt-in Coach Sharing</text>
+
+        <rect x="455" y="90" width="145" height="54" rx="8" fill="#FFFFFF" stroke="#E2E2DA" stroke-width="1.6"/>
+        <text x="527.5" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">Shortlist &amp; Notes</text>
+        <text x="527.5" y="130" text-anchor="middle" font-size="10" fill="#5E5F59">Shared Profiles Only</text>
+
+        <rect x="630" y="90" width="135" height="54" rx="8" fill="#FFFFFF" stroke="#F15A36" stroke-width="1.6"/>
+        <text x="697.5" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">Trial Invitations</text>
+        <text x="697.5" y="130" text-anchor="middle" font-size="10" fill="#5E5F59">Athlete Accepts/Rejects</text>
+
+        <line x1="157" y1="103" x2="208" y2="45" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="157" y1="117" x2="208" y2="117" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="157" y1="131" x2="208" y2="190" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="390" y1="42" x2="453" y2="42" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="600" y1="42" x2="628" y2="42" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="390" y1="117" x2="453" y2="117" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="600" y1="117" x2="628" y2="117" stroke="#5E5F59" stroke-width="1.4" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%">Role</th>
+          <th style="width:42%">Primary Capabilities</th>
+          <th style="width:34%">Restricted Boundaries</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Athlete (Primary User)</strong></td>
+          <td>Self-registration, live/video AI assessments across all 4 tests, personal scorecard, sport recommendations, 7-day training plan, progress charts, leaderboard, opt-in QR &amp; coach sharing, accept/reject trial invites.</td>
+          <td>Cannot open <code>/coach/*</code> routes or coach scouting tools.</td>
+        </tr>
+        <tr>
+          <td><strong>Coach / Scout (Secondary)</strong></td>
+          <td>Search &amp; filter voluntarily shared athletes by district, age group, and score; inspect authorized scorecards; compare two athletes side by side; shortlist &amp; save notes; send read-only trial invitations.</td>
+          <td>Cannot open <code>/athlete/*</code> routes, access unshared athletes, view raw videos/contacts, or accept/reject invites on an athlete's behalf.</td>
+        </tr>
+        <tr>
+          <td><strong>PE Facilitator (Optional)</strong></td>
+          <td>Optional shared-device toggle allowing teachers at rural schools to switch active athlete profiles quickly while keeping the athlete as the record owner.</td>
+          <td>Optional helper mode only; athlete remains the primary assessed profile.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Key Functional &amp; Technical Modules</h2>
+    <h3>4.1 Four AI-Driven Physical Fitness Assessments</h3>
+    <ul>
+      <li><strong>Live Squat Assessment (Movement Control):</strong> Evaluates hip, knee, and ankle landmarks on the stronger visible side (<code>selectVisibleSquatSide</code>, checking individual joint visibility rather than upper-body averages). Uses a 3-frame sliding <code>MedianFilter</code> + EMA smoother and a calibrated 6-state machine (<code>WAITING_FOR_STANDING &rarr; READY &rarr; DESCENDING &rarr; BOTTOM_REACHED &rarr; ASCENDING &rarr; COMPLETED</code>). Balanced laptop calibration sets target depth &le; 112&deg; (adjustable via live <em>Tune Angles</em>), rejecting half squats (113&deg;&ndash;132&deg;) and incomplete returns separately.</li>
+      <li><strong>Sit-up Assessment (Core Endurance):</strong> Evaluates shoulder&ndash;hip&ndash;knee angles in side view across <code>WAITING</code>, <code>LIFTING</code>, <code>COMPLETED_TOP</code>, <code>RETURNING</code>, and <code>COMPLETED</code> states, counting complete reps and rejecting partial curls.</li>
+      <li><strong>Vertical Jump Assessment (Lower-Body Power):</strong> Uses uploaded video timestamps to establish standing ankle floor baseline (or 80th-percentile floor reference in mid-motion clips), adaptive height takeoff detection, flight time arc selection (<code>140&ndash;950 ms</code>), and ballistic jump height estimation via <strong><code>h = gT&sup2; / 8</code></strong> with non-lab uncertainty notice.</li>
+      <li><strong>Short Sprint Assessment (Speed):</strong> Tracks hip midpoint across user-marked measured course distance (<code>5&ndash;100 m</code>) and Start/Finish reference lines (supporting Left&rarr;Right and Right&rarr;Left swap), interpolating line crossing times while rejecting panning-camera shots cleanly.</li>
+    </ul>
+
+    <h3>4.2 Quality, Integrity &amp; Scoring</h3>
+    <ul>
+      <li><strong>Smart Camera Framing &amp; Anti-Cheat:</strong> Flags <code>no_person</code>, <code>multiple_people</code>, <code>move_back</code>, and <code>low_visibility</code> states, frame timestamp jumps (&gt; 600 ms), and supports an optional pre-test random movement prompt.</li>
+      <li><strong>Separate Reliability Index (0&ndash;100):</strong> Combines average visibility (40%), tracking continuity (35%), and framing pass rate (25%) minus multi-person/discontinuity penalties — explicitly separated from physical performance scores.</li>
+      <li><strong>Provisional Scoring, Sport Match &amp; 7-Day Roadmap:</strong> Scores within age groups (<code>U14</code>, <code>U16</code>, <code>U19</code>, <code>OPEN</code>) using Speed (0.28), Lower-Body Power (0.27), Movement Control (0.23), and Core Endurance (0.22); matches suitable sports with plain-English explanations; and builds a 7-day drill plan targeting lowest-scoring pillars.</li>
+      <li><strong>Multilingual Voice &amp; Offline PWA:</strong> Fixed, reviewed coaching feedback in English (<code>en-IN</code>), Tamil (<code>ta-IN</code>), and Hindi (<code>hi-IN</code>) via <code>speechSynthesis</code> with text fallback; full offline persistence via <code>localStorage</code> + <code>sw.js</code> cache + JSON export/import.</li>
+    </ul>
+
+    <h2>5. System Architecture &amp; Technology Stack</h2>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System Architecture Diagram">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#5E5F59" />
+          </marker>
+        </defs>
+        <rect x="20" y="10" width="720" height="38" rx="7" fill="#20211E"/>
+        <text x="380" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Presentation Layer: React 18 + TypeScript + Motion + Lazy Three.js Hero + 3D Passport</text>
+
+        <rect x="20" y="66" width="225" height="44" rx="7" fill="#FFF4F1" stroke="#F15A36" stroke-width="1.5"/>
+        <text x="132.5" y="85" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">HTML5 2D Canvas &amp; SVG</text>
+        <text x="132.5" y="101" text-anchor="middle" font-size="9.5" fill="#5E5F59">Skeleton Overlay &amp; Animated Charts</text>
+
+        <rect x="267" y="66" width="225" height="44" rx="7" fill="#F0FAF5" stroke="#21865B" stroke-width="1.5"/>
+        <text x="379.5" y="85" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">Biomechanics &amp; Rule Engines</text>
+        <text x="379.5" y="101" text-anchor="middle" font-size="9.5" fill="#5E5F59">Squat/Sit-up/Jump/Sprint/Scoring/RBAC</text>
+
+        <rect x="515" y="66" width="225" height="44" rx="7" fill="#FFFFFF" stroke="#E2E2DA" stroke-width="1.5"/>
+        <text x="627.5" y="85" text-anchor="middle" font-size="11" font-weight="700" fill="#20211E">Offline Storage &amp; PWA</text>
+        <text x="627.5" y="101" text-anchor="middle" font-size="9.5" fill="#5E5F59">LocalStorage + sw.js + QR + TTS</text>
+
+        <rect x="20" y="128" width="720" height="36" rx="7" fill="#FFFFFF" stroke="#21865B" stroke-width="1.5"/>
+        <text x="380" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#21865B">On-Device AI Runtime: @mediapipe/tasks-vision (Local WASM + pose_landmarker_lite.task)</text>
+
+        <line x1="132.5" y1="128" x2="132.5" y2="112" stroke="#5E5F59" stroke-width="1.3" marker-end="url(#arr2)"/>
+        <line x1="379.5" y1="128" x2="379.5" y2="112" stroke="#5E5F59" stroke-width="1.3" marker-end="url(#arr2)"/>
+        <line x1="132.5" y1="66" x2="132.5" y2="50" stroke="#5E5F59" stroke-width="1.3" marker-end="url(#arr2)"/>
+        <line x1="379.5" y1="66" x2="379.5" y2="50" stroke="#5E5F59" stroke-width="1.3" marker-end="url(#arr2)"/>
+        <line x1="627.5" y1="66" x2="627.5" y2="50" stroke="#5E5F59" stroke-width="1.3" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%">Category</th>
+          <th style="width:36%">Technology &amp; Version</th>
+          <th style="width:40%">Role in ATHLETE IQ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>UI &amp; Language</strong></td><td>React <code>^18.3.1</code>, TypeScript <code>^5.7.2</code>, Custom CSS</td><td>Typed UI, light editorial sports palette (<code>#F7F7F4</code>), responsive views</td></tr>
+        <tr><td><strong>Build &amp; Testing</strong></td><td>Vite <code>^6.0.7</code>, Vitest <code>^2.1.8</code></td><td>Fast production bundling, lazy chunking, automated unit test suite</td></tr>
+        <tr><td><strong>On-Device Vision AI</strong></td><td><code>@mediapipe/tasks-vision</code> <code>^0.10.18</code> (WASM)</td><td>Real-time 33-landmark pose estimation with GPU&rarr;CPU delegate fallback</td></tr>
+        <tr><td><strong>3D &amp; Motion</strong></td><td><code>three</code> <code>^0.170.0</code>, <code>@react-three/fiber</code> <code>^8.18.0</code>, <code>@react-three/drei</code> <code>^9.122.0</code>, <code>motion</code> <code>^15.0.3</code></td><td>Procedural 3D hero, 3D perspective passport card, reduced-motion aware transitions</td></tr>
+        <tr><td><strong>Icons &amp; QR</strong></td><td><code>lucide-react</code> <code>^0.468.0</code>, <code>qrcode</code> <code>^1.5.4</code></td><td>Accessible vector icons and client-side QR passport sharing</td></tr>
+        <tr><td><strong>Browser APIs</strong></td><td>WebRTC <code>getUserMedia</code>, Canvas 2D, SVG, <code>localStorage</code>, <code>speechSynthesis</code>, Service Worker</td><td>Live/video capture, skeleton overlay, offline caching, EN/TA/HI voice coaching</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Privacy, Ethics &amp; Scientific Honesty</h2>
+    <div class="callout">
+      <strong>Privacy &amp; Scientific Transparency Commitments:</strong>
+      <ul style="margin:6px 0 0;">
+        <li><strong>Private by Default:</strong> Public QR sharing and Coach Discovery are off until explicitly enabled; raw video is never persisted or shared.</li>
+        <li><strong>Minor Consent &amp; Demo Labels:</strong> Under-18 profiles track guardian consent status; synthetic sample profiles carry explicit <code>DEMO DATA</code> tags.</li>
+        <li><strong>Provisional Prototype Benchmarks:</strong> Category weights and scores carry non-clinical disclaimers, and client-side RBAC is documented as a hackathon prototype requiring server-side authentication in production.</li>
+      </ul>
+    </div>
+
+    <h2>7. Verification &amp; Quality Assurance Summary</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%">Verification Area</th>
+          <th style="width:44%">Scope Verified</th>
+          <th style="width:28%">Observed Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Vitest Automated Tests</strong></td><td>12 suites: geometry, squat (including 30s standing &amp; partial hold), sit-up, jump, sprint, quality/reliability, scoring, recommender, planner, RBAC, invitations, QR</td><td><strong>42 / 42 tests passed (0 failures)</strong></td></tr>
+        <tr><td><strong>TypeScript &amp; Vite Build</strong></td><td>Strict <code>tsc -b &amp;&amp; vite build</code> production bundle with lazy 3D split</td><td><strong>Exited 0 (0 errors)</strong></td></tr>
+        <tr><td><strong>Responsive Browser QA</strong></td><td>1440&times;900, 768&times;1024, and 375&times;812 across Athlete &amp; Coach flows, EN/TA/HI switching, RBAC redirects</td><td><strong>0 console errors; 0 horizontal overflow</strong></td></tr>
+        <tr><td><strong>Live Camera &amp; Mobile QR</strong></td><td>Local MediaPipe WASM/model HTTP 200, stationary 0-rep hold (78&ndash;83% visibility), logged-out QR scan over LAN <code>375&times;812</code></td><td><strong>Verified cleanly</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h2>8. Production Roadmap</h2>
+    <ol>
+      <li><strong>Backend Authentication &amp; Cloud Sync:</strong> Pair the PWA with encrypted server-side auth, verified coach onboarding, and offline-queue synchronization.</li>
+      <li><strong>Validated Sports Benchmarks:</strong> Calibrate age targets against regional SAI / Khelo India longitudinal athletic datasets.</li>
+      <li><strong>HTTPS Field Deployment:</strong> Deploy as a signed HTTPS PWA so smartphones can run live camera inference alongside laptop testing directly in rural school camps.</li>
+    </ol>
+  </div>
+</body>
+</html>
